@@ -1,0 +1,355 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  OWNER
+  KASIR
+}
+
+enum OrderType {
+  DINE_IN
+  TAKE_AWAY
+}
+
+enum TransactionStatus {
+  PENDING
+  PAID
+  VOIDED
+}
+
+enum SavedBillStatus {
+  SAVED
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  QRIS
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+}
+
+enum InventoryMovementType {
+  RESTOCK
+  SALE
+  ADJUSTMENT
+  RETURN
+  VOID_REVERSAL
+}
+
+model User {
+  id                 String              @id @default(cuid()) @db.VarChar(36)
+  name               String              @db.VarChar(191)
+  username           String              @unique @db.VarChar(191)
+  email              String?             @unique @db.VarChar(191)
+  passwordHash       String              @db.VarChar(255)
+  role               Role
+  active             Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  transactions       Transaction[]
+  savedBills         SavedBill[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([role, active])
+}
+
+model Category {
+  id          String    @id @default(cuid()) @db.VarChar(36)
+  name        String    @unique @db.VarChar(191)
+  description String?   @db.Text
+  sortOrder   Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([active, sortOrder])
+}
+
+model Product {
+  id                 String              @id @default(cuid()) @db.VarChar(36)
+  categoryId         String              @db.VarChar(36)
+  name               String              @db.VarChar(191)
+  description        String?             @db.Text
+  sku                String              @unique @db.VarChar(191)
+  barcode            String?             @unique @db.VarChar(191)
+  price              Decimal             @db.Decimal(12, 2)
+  costPrice          Decimal             @default(0) @db.Decimal(12, 2)
+  trackStock         Boolean             @default(true)
+  active             Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  category           Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images             ProductImage[]
+  inventory          Inventory?
+  transactionItems   TransactionItem[]
+  savedBillItems     SavedBillItem[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([categoryId, active])
+  @@index([active, name])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid()) @db.VarChar(36)
+  productId String   @db.VarChar(36)
+  url       String   @db.VarChar(2048)
+  altText   String?  @db.VarChar(191)
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@index([productId, isPrimary])
+}
+
+model Inventory {
+  id                String              @id @default(cuid()) @db.VarChar(36)
+  productId         String              @unique @db.VarChar(36)
+  quantity          Int                 @default(0)
+  reservedQuantity  Int                 @default(0)
+  lowStockThreshold Int                 @default(0)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  product           Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  movements         InventoryMovement[]
+
+  @@index([quantity])
+}
+
+model InventoryMovement {
+  id             String                @id @default(cuid()) @db.VarChar(36)
+  inventoryId    String                @db.VarChar(36)
+  productId      String                @db.VarChar(36)
+  actorId        String                @db.VarChar(36)
+  transactionId  String?               @db.VarChar(36)
+  type           InventoryMovementType
+  quantityBefore Int
+  quantityDelta  Int
+  quantityAfter  Int
+  reason         String?               @db.VarChar(191)
+  createdAt      DateTime              @default(now())
+  inventory      Inventory             @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  product        Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  actor          User                  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  transaction    Transaction?          @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([inventoryId, createdAt])
+  @@index([productId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([transactionId])
+  @@index([type, createdAt])
+}
+
+model Customer {
+  id           String        @id @default(cuid()) @db.VarChar(36)
+  name         String        @db.VarChar(191)
+  phone        String?       @unique @db.VarChar(32)
+  email        String?       @unique @db.VarChar(191)
+  address      String?       @db.Text
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+  savedBills   SavedBill[]
+
+  @@index([active, name])
+}
+
+model DiningTable {
+  id           String        @id @default(cuid()) @db.VarChar(36)
+  number       String        @unique @db.VarChar(32)
+  capacity     Int
+  status       TableStatus   @default(AVAILABLE)
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+  savedBills   SavedBill[]
+  claim        TableClaim?
+
+  @@index([active, status])
+}
+
+model TableClaim {
+  id        String      @id @default(cuid()) @db.VarChar(36)
+  tableId   String      @unique @db.VarChar(36)
+  claimKey  String      @unique @db.VarChar(64)
+  expiresAt DateTime
+  createdAt DateTime    @default(now())
+  table     DiningTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model Discount {
+  id                String        @id @default(cuid()) @db.VarChar(36)
+  name              String        @db.VarChar(191)
+  code              String?       @unique @db.VarChar(64)
+  type              DiscountType
+  value             Decimal       @db.Decimal(12, 2)
+  minPurchaseAmount Decimal       @default(0) @db.Decimal(12, 2)
+  maxDiscountAmount Decimal?      @db.Decimal(12, 2)
+  validFrom         DateTime?
+  validUntil        DateTime?
+  active            Boolean       @default(true)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  transactions      Transaction[]
+  savedBills        SavedBill[]
+
+  @@index([active, validFrom, validUntil])
+}
+
+model Transaction {
+  id                  String              @id @default(cuid()) @db.VarChar(36)
+  transactionNumber   String              @unique @db.VarChar(32)
+  idempotencyKey      String?             @unique @db.VarChar(64)
+  cashierId           String              @db.VarChar(36)
+  cashierName         String              @db.VarChar(191)
+  customerId          String?             @db.VarChar(36)
+  tableId             String?             @db.VarChar(36)
+  discountId          String?             @db.VarChar(36)
+  orderType           OrderType
+  status              TransactionStatus   @default(PENDING)
+  subtotal            Decimal             @db.Decimal(12, 2)
+  discountName        String?             @db.VarChar(191)
+  discountType        DiscountType?
+  discountValue       Decimal             @default(0) @db.Decimal(12, 2)
+  discountAmount      Decimal             @default(0) @db.Decimal(12, 2)
+  taxAmount           Decimal             @default(0) @db.Decimal(12, 2)
+  serviceChargeAmount Decimal             @default(0) @db.Decimal(12, 2)
+  totalAmount         Decimal             @db.Decimal(12, 2)
+  paidAmount          Decimal             @default(0) @db.Decimal(12, 2)
+  changeAmount        Decimal             @default(0) @db.Decimal(12, 2)
+  paidAt              DateTime?
+  note                String?             @db.Text
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  cashier             User                @relation(fields: [cashierId], references: [id], onDelete: Restrict)
+  customer            Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  table               DiningTable?        @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  discount            Discount?           @relation(fields: [discountId], references: [id], onDelete: SetNull)
+  items               TransactionItem[]
+  payments            Payment[]
+  inventoryMovements  InventoryMovement[]
+
+  @@index([status, createdAt])
+  @@index([cashierId, createdAt])
+  @@index([customerId, createdAt])
+  @@index([tableId, createdAt])
+  @@index([orderType, createdAt])
+  @@index([discountId])
+  @@index([status, paidAt])
+}
+
+model TransactionItem {
+  id            String      @id @default(cuid()) @db.VarChar(36)
+  transactionId String      @db.VarChar(36)
+  productId     String      @db.VarChar(36)
+  productName   String      @db.VarChar(191)
+  quantity      Int
+  unitPrice     Decimal     @db.Decimal(12, 2)
+  costPrice     Decimal     @default(0) @db.Decimal(12, 2)
+  totalPrice    Decimal     @db.Decimal(12, 2)
+  note          String?     @db.Text
+  createdAt     DateTime    @default(now())
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([transactionId])
+  @@index([productId])
+}
+
+model Payment {
+  id            String        @id @default(cuid()) @db.VarChar(36)
+  transactionId String        @db.VarChar(36)
+  method        PaymentMethod
+  status        PaymentStatus @default(CONFIRMED)
+  amount        Decimal       @db.Decimal(12, 2)
+  reference     String?       @db.VarChar(191)
+  createdAt     DateTime      @default(now())
+  transaction   Transaction   @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@index([transactionId])
+  @@index([method, createdAt])
+  @@index([status, createdAt])
+}
+
+model SavedBill {
+  id             String          @id @default(cuid()) @db.VarChar(36)
+  billNumber     String          @unique @db.VarChar(32)
+  cashierId      String          @db.VarChar(36)
+  customerId     String?         @db.VarChar(36)
+  tableId        String?         @db.VarChar(36)
+  discountId     String?         @db.VarChar(36)
+  orderType      OrderType
+  status         SavedBillStatus @default(SAVED)
+  discountName   String?         @db.VarChar(191)
+  discountType   DiscountType?
+  discountValue  Decimal         @default(0) @db.Decimal(12, 2)
+  discountAmount Decimal         @default(0) @db.Decimal(12, 2)
+  note           String?         @db.Text
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  cashier        User            @relation(fields: [cashierId], references: [id], onDelete: Restrict)
+  customer       Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  table          DiningTable?    @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  discount       Discount?       @relation(fields: [discountId], references: [id], onDelete: SetNull)
+  items          SavedBillItem[]
+
+  @@index([cashierId, status, createdAt])
+  @@index([customerId])
+  @@index([tableId])
+  @@index([discountId])
+}
+
+model SavedBillItem {
+  id          String    @id @default(cuid()) @db.VarChar(36)
+  savedBillId String    @db.VarChar(36)
+  productId   String    @db.VarChar(36)
+  productName String    @db.VarChar(191)
+  quantity    Int
+  unitPrice   Decimal   @db.Decimal(12, 2)
+  totalPrice  Decimal   @db.Decimal(12, 2)
+  note        String?   @db.Text
+  createdAt   DateTime  @default(now())
+  savedBill   SavedBill @relation(fields: [savedBillId], references: [id], onDelete: Cascade)
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([savedBillId])
+  @@index([productId])
+}
+
+model Setting {
+  id          String   @id @default(cuid()) @db.VarChar(36)
+  key         String   @unique @db.VarChar(191)
+  value       String   @db.Text
+  description String?  @db.VarChar(191)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

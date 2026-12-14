@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f7f2;
+  --foreground: #252a27;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-patawi-forest: #172d28;
+  --color-patawi-deep: #29483c;
+  --color-patawi-sage: #d9e9d8;
+  --color-patawi-warm: #f7f7f2;
+  --color-patawi-text: #252a27;
+  --color-patawi-muted: #858b86;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  * {
+    border-color: rgba(41, 72, 60, 0.16);
+  }
+
+  html {
+    background: var(--background);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid #29483c;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #d9e9d8;
+    color: #172d28;
+  }
+}
+
+@layer utilities {
+  .scrollbar-subtle {
+    scrollbar-color: #d9e9d8 transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@layer components {
+  .receipt-print-host {
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .receipt-80 {
+    width: 80mm;
+  }
+
+  .receipt-58 {
+    width: 58mm;
+  }
+
+  .receipt-content {
+    width: 100%;
+    padding: 4mm;
+  }
+
+  .receipt-header {
+    text-align: center;
+  }
+
+  .receipt-logo {
+    width: 54mm;
+    height: auto;
+    margin: 0 auto 2mm;
+  }
+
+  .receipt-header h1 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .receipt-header p,
+  .receipt-meta p,
+  .receipt-totals p,
+  .receipt-payment p,
+  .receipt-footer p {
+    margin: 1mm 0;
+  }
+
+  .receipt-meta p,
+  .receipt-totals p,
+  .receipt-payment p,
+  .receipt-item-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+  }
+
+  .receipt-items,
+  .receipt-totals,
+  .receipt-payment {
+    border-top: 1px dashed #000000;
+    margin-top: 3mm;
+    padding-top: 2mm;
+  }
+
+  .receipt-item {
+    margin-bottom: 2mm;
+  }
+
+  .receipt-item-name {
+    margin: 0 0 1mm;
+    font-weight: 700;
+  }
+
+  .receipt-grand-total {
+    border-top: 1px solid #000000;
+    padding-top: 2mm;
+    font-size: 14px;
+  }
+
+  .receipt-footer {
+    border-top: 1px dashed #000000;
+    margin-top: 3mm;
+    padding-top: 2mm;
+    text-align: center;
+  }
+
+  .receipt-draft {
+    font-weight: 700;
+  }
+}
+
+@media print {
+  @page report {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  @page receipt-80 {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+
+  @page receipt-58 {
+    size: 58mm auto;
+    margin: 2mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .receipt-print-host,
+  .receipt-print-host *,
+  .report-print-host,
+  .report-print-host * {
+    visibility: visible !important;
+  }
+
+  .report-print-host {
+    page: report;
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .report-print-host button,
+  .report-print-host form {
+    display: none !important;
+  }
+
+  .receipt-print-host {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .receipt-80 {
+    page: receipt-80;
+    width: 74mm;
+  }
+
+  .receipt-58 {
+    page: receipt-58;
+    width: 54mm;
+  }
+
+  .receipt-content {
+    width: 100%;
+  }
+
+  .receipt-header {
+    text-align: center;
+  }
+
+  .receipt-logo {
+    width: 54mm;
+    height: auto;
+    margin: 0 auto 2mm;
+  }
+
+  .receipt-header h1 {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .receipt-header p,
+  .receipt-meta p,
+  .receipt-totals p,
+  .receipt-payment p,
+  .receipt-footer p {
+    margin: 1mm 0;
+  }
+
+  .receipt-meta p,
+  .receipt-totals p,
+  .receipt-payment p,
+  .receipt-item-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+  }
+
+  .receipt-items,
+  .receipt-totals,
+  .receipt-payment {
+    border-top: 1px dashed #000000;
+    margin-top: 3mm;
+    padding-top: 2mm;
+  }
+
+  .receipt-item {
+    margin-bottom: 2mm;
+  }
+
+  .receipt-item-name {
+    margin: 0 0 1mm;
+    font-weight: 700;
+  }
+
+  .receipt-grand-total {
+    border-top: 1px solid #000000;
+    padding-top: 2mm;
+    font-size: 13px;
+  }
+
+  .receipt-footer {
+    border-top: 1px dashed #000000;
+    margin-top: 3mm;
+    padding-top: 2mm;
+    text-align: center;
+  }
+
+  .receipt-draft {
+    font-weight: 700;
+  }
+}

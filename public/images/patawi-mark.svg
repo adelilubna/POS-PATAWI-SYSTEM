@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 72" role="img" aria-labelledby="title">
+  <title id="title">PATAWI POS</title>
+  <rect width="240" height="72" rx="12" fill="#172D28"/>
+  <circle cx="36" cy="36" r="20" fill="#D9E9D8"/>
+  <path d="M27 45V27h11c7 0 11 3 11 9s-4 9-11 9h-4v-6h4c3 0 5-1 5-3s-2-3-5-3h-5v12z" fill="#172D28"/>
+  <text x="72" y="44" fill="#F7F7F2" font-family="Arial, sans-serif" font-size="28" font-weight="700">PATAWI POS</text>
+</svg>
