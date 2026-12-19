@@ -37,6 +37,7 @@ async function seedDemoData() {
       update: {
         name: "[DEMO] Owner PATAWI",
         passwordHash: ownerPasswordHash,
+        sessionVersion: { increment: 1 },
         role: "OWNER",
         active: true,
       },
@@ -54,6 +55,7 @@ async function seedDemoData() {
       update: {
         name: "[DEMO] Kasir PATAWI",
         passwordHash: cashierPasswordHash,
+        sessionVersion: { increment: 1 },
         role: "KASIR",
         active: true,
       },

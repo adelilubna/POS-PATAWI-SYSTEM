@@ -11,16 +11,6 @@ export async function proxy(request) {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = await verifySessionToken(token);
 
-  if (pathname === "/login") {
-    if (session) {
-      return NextResponse.redirect(
-        new URL(getRoleHomePath(session.role), request.url),
-      );
-    }
-
-    return NextResponse.next();
-  }
-
   if (pathname.startsWith("/owner")) {
     if (!session) {
       return NextResponse.redirect(new URL("/login", request.url));
@@ -49,5 +39,6 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/login", "/owner/:path*", "/cashier/:path*"],
+  // The login page checks the current database user before redirecting.
+  matcher: ["/owner/:path*", "/cashier/:path*"],
 };

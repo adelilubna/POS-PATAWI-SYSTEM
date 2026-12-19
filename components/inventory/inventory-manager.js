@@ -116,7 +116,9 @@ export function InventoryManager({ canMutate = false }) {
 
   useEffect(() => {
     const timeoutId = setTimeout(loadInventory, 0);
-    return () => clearTimeout(timeoutId);
+    const interval = setInterval(() => { if (document.visibilityState === "visible") loadInventory(); }, 30000);
+    window.addEventListener("focus", loadInventory);
+    return () => { clearTimeout(timeoutId); clearInterval(interval); window.removeEventListener("focus", loadInventory); };
   }, [loadInventory]);
 
   useEffect(() => {
@@ -253,7 +255,7 @@ export function InventoryManager({ canMutate = false }) {
     <div className="space-y-8">
       <header>
         <h1 className="text-3xl font-semibold text-patawi-text">
-          Inventori
+          Inventori Stok
         </h1>
         <p className="mt-2 text-sm text-patawi-muted">
           {canMutate

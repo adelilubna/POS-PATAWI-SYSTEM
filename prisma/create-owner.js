@@ -80,6 +80,7 @@ async function createOwner() {
         username: ownerUsername,
         email: ownerEmail,
         passwordHash,
+        sessionVersion: { increment: 1 },
         role: "OWNER",
         active: true,
       },

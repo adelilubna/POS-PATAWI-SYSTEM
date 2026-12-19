@@ -7,9 +7,7 @@ export const instant = false;
 const cashierNavigation = [
   { href: "/cashier/dashboard", label: "Dashboard" },
   { href: "/cashier/pos", label: "POS" },
-  { href: "/cashier/inventory", label: "Ketersediaan" },
-  { href: "/cashier/customers", label: "Customer" },
-  { href: "/cashier/history", label: "Riwayat" },
+  { href: "/cashier/inventory", label: "Inventori Stok" },
 ];
 
 export default async function CashierLayout({ children }) {

@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 export default async function OwnerDashboardPage({ searchParams }) {
-  await requireRole([USER_ROLES.OWNER]);
+  const user = await requireRole([USER_ROLES.OWNER]);
   const params = await searchParams;
   const dateRange = parseDashboardDateRange(params);
   const data = await getOwnerDashboard(dateRange);
@@ -19,6 +19,7 @@ export default async function OwnerDashboardPage({ searchParams }) {
   return (
     <OwnerDashboard
       data={data}
+      currentUserId={user.id}
       dateRange={dateRange}
       invalidDateRange={dateRange.invalid}
     />

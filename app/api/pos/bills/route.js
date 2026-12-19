@@ -2,6 +2,7 @@ import { authorizeApiRequest } from "@/lib/auth/api-authorization";
 import { USER_ROLES } from "@/lib/auth/roles";
 import { jsonError, jsonSuccess } from "@/lib/api/response";
 import {
+  parseOptionalString,
   parsePagination,
   parseRequiredString,
   parseInteger,
@@ -72,6 +73,7 @@ export async function POST(request) {
           : null,
       cashierId: authorization.user.id,
       customerId: body.customerId ?? "walk-in",
+      customerName: parseOptionalString(body.customerName, 191),
       tableId,
       orderType,
       items,

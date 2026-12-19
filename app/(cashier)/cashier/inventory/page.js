@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth/authorization";
 import { USER_ROLES } from "@/lib/auth/roles";
 
 export const metadata = {
-  title: "Ketersediaan Produk | PATAWI POS",
+  title: "Inventori Stok | PATAWI POS",
 };
 
 export default async function CashierInventoryPage() {

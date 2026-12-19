@@ -22,11 +22,11 @@ export function Input({
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
-        className={`min-h-11 w-full rounded-lg border bg-white px-3 text-sm text-patawi-text placeholder:text-patawi-muted focus:border-patawi-deep focus:ring-2 focus:ring-patawi-sage disabled:bg-patawi-warm disabled:text-patawi-muted ${error ? "border-red-500" : "border-patawi-deep/30"} ${className}`}
+        className={`min-h-11 w-full rounded-lg border bg-white px-3 text-sm text-patawi-text placeholder:text-patawi-muted focus:border-patawi-deep focus:ring-2 focus:ring-patawi-sage disabled:bg-patawi-warm disabled:text-patawi-muted ${error ? "border-neutral-800" : "border-patawi-deep/30"} ${className}`}
         {...props}
       />
       {error ? (
-        <p id={`${id}-error`} className="text-xs text-red-700">
+        <p id={`${id}-error`} className="text-xs text-neutral-800">
           {error}
         </p>
       ) : null}

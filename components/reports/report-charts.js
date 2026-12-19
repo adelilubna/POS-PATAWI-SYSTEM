@@ -17,17 +17,17 @@ import {
 
 import { formatCurrency } from "@/lib/utils/format";
 
-const colors = ["#29483C", "#D9E9D8", "#172D28", "#858B86"];
+const colors = ["#171717", "#737373", "#a3a3a3", "#d4d4d4"];
 
 export function SalesTrendChart({ data }) {
   return (
     <div className="h-80 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data}>
-          <CartesianGrid stroke="#D9E9D8" strokeDasharray="4 4" />
-          <XAxis dataKey="period" tick={{ fill: "#858B86", fontSize: 12 }} />
+          <CartesianGrid stroke="#e5e5e5" strokeDasharray="4 4" />
+          <XAxis dataKey="period" tick={{ fill: "#737373", fontSize: 12 }} />
           <YAxis
-            tick={{ fill: "#858B86", fontSize: 12 }}
+            tick={{ fill: "#737373", fontSize: 12 }}
             tickFormatter={(value) =>
               new Intl.NumberFormat("id-ID", {
                 notation: "compact",
@@ -39,9 +39,9 @@ export function SalesTrendChart({ data }) {
             type="monotone"
             dataKey="revenue"
             name="Revenue"
-            stroke="#29483C"
+            stroke="#262626"
             strokeWidth={3}
-            dot={{ fill: "#172D28", r: 3 }}
+            dot={{ fill: "#0a0a0a", r: 3 }}
           />
         </LineChart>
       </ResponsiveContainer>
@@ -86,13 +86,13 @@ export function CategoryPerformanceChart({ data }) {
     <div className="h-80 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data}>
-          <CartesianGrid stroke="#D9E9D8" strokeDasharray="4 4" />
+          <CartesianGrid stroke="#e5e5e5" strokeDasharray="4 4" />
           <XAxis
             dataKey="categoryName"
-            tick={{ fill: "#858B86", fontSize: 12 }}
+            tick={{ fill: "#737373", fontSize: 12 }}
           />
           <YAxis
-            tick={{ fill: "#858B86", fontSize: 12 }}
+            tick={{ fill: "#737373", fontSize: 12 }}
             tickFormatter={(value) =>
               new Intl.NumberFormat("id-ID", {
                 notation: "compact",
@@ -100,7 +100,7 @@ export function CategoryPerformanceChart({ data }) {
             }
           />
           <Tooltip formatter={(value) => formatCurrency(value)} />
-          <Bar dataKey="revenue" name="Revenue" fill="#29483C" />
+          <Bar dataKey="revenue" name="Revenue" fill="#262626" />
         </BarChart>
       </ResponsiveContainer>
     </div>

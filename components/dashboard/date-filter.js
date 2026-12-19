@@ -41,7 +41,7 @@ export function DashboardDateFilter({ from, to, invalid }) {
         Terapkan
       </button>
       {invalid ? (
-        <p role="alert" className="text-xs text-red-700">
+        <p role="alert" className="text-xs text-neutral-800">
           Rentang tanggal tidak valid. Menampilkan hari ini.
         </p>
       ) : null}

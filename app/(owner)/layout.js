@@ -4,19 +4,7 @@ import { USER_ROLES } from "@/lib/auth/roles";
 
 export const instant = false;
 
-const ownerNavigation = [
-  { href: "/owner/dashboard", label: "Dashboard" },
-  { href: "/owner/pos", label: "POS" },
-  { href: "/owner/products", label: "Produk" },
-  { href: "/owner/categories", label: "Kategori" },
-  { href: "/owner/inventory", label: "Inventori" },
-  { href: "/owner/customers", label: "Customer" },
-  { href: "/owner/tables", label: "Meja" },
-  { href: "/owner/history", label: "Riwayat" },
-  { href: "/owner/cashiers", label: "Kasir" },
-  { href: "/owner/reports", label: "Laporan" },
-  { href: "/owner/settings", label: "Pengaturan" },
-];
+const ownerNavigation = [{ href: "/owner/dashboard", label: "Dashboard" }];
 
 export default async function OwnerLayout({ children }) {
   const user = await requireRole([USER_ROLES.OWNER]);

@@ -1,9 +1,11 @@
+import { Check, Info, TriangleAlert } from "lucide-react";
+
 const variants = {
-  neutral: "bg-patawi-warm text-patawi-text",
-  success: "bg-emerald-100 text-emerald-800",
-  warning: "bg-amber-100 text-amber-800",
-  danger: "bg-red-100 text-red-800",
-  info: "bg-sky-100 text-sky-800",
+  neutral: { className: "border-neutral-200 bg-neutral-100 text-neutral-700" },
+  success: { className: "border-neutral-900 bg-neutral-900 text-white", icon: Check },
+  warning: { className: "border-dashed border-neutral-500 bg-white text-neutral-800", icon: TriangleAlert },
+  danger: { className: "border-neutral-900 bg-neutral-100 text-neutral-950", icon: TriangleAlert },
+  info: { className: "border-neutral-300 bg-white text-neutral-700", icon: Info },
 };
 
 export function Badge({
@@ -11,10 +13,14 @@ export function Badge({
   className = "",
   variant = "neutral",
 }) {
+  const appearance = variants[variant] ?? variants.neutral;
+  const Icon = appearance.icon;
+
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${variants[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${appearance.className} ${className}`}
     >
+      {Icon ? <Icon aria-hidden="true" className="size-3 shrink-0" /> : null}
       {children}
     </span>
   );

@@ -20,7 +20,7 @@ export function AppShell({
         <RoleNav navigation={navigation} />
         <div className="mt-auto border-t border-patawi-deep pt-5">
           <p className="text-xs text-patawi-sage">{userName}</p>
-          <p className="mt-1 text-xs text-patawi-muted">{roleLabel}</p>
+          <p className="mt-1 text-xs text-neutral-400">{roleLabel}</p>
         </div>
       </aside>
       <div className="min-w-0">

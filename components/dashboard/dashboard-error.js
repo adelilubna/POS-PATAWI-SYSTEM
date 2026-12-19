@@ -9,7 +9,7 @@ export function DashboardError({ reset }) {
     <section className="flex min-h-96 flex-col items-center justify-center text-center">
       <AlertTriangle
         aria-hidden="true"
-        className="mb-4 size-9 text-red-700"
+        className="mb-4 size-9 text-neutral-800"
       />
       <h1 className="text-xl font-semibold text-patawi-text">
         Dashboard tidak dapat dimuat

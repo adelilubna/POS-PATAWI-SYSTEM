@@ -27,13 +27,11 @@ export async function listCustomers({ search, active, page, pageSize, skip }) {
     where.active = active;
   }
 
-  const includeWalkIn =
-    page === 1 &&
-    (!search ||
-      "walk-in customer".includes(search.toLowerCase()));
-  const databaseSkip = includeWalkIn
-    ? 0
-    : (page - 1) * pageSize - (page > 1 ? 1 : 0);
+  const matchesWalkIn =
+    active !== false &&
+    (!search || "walk-in customer".includes(search.toLowerCase()));
+  const includeWalkIn = page === 1 && matchesWalkIn;
+  const databaseSkip = Math.max(0, skip - (matchesWalkIn ? 1 : 0));
   const databaseTake = includeWalkIn ? pageSize - 1 : pageSize;
 
   const [customers, total] = await Promise.all([
@@ -76,8 +74,8 @@ export async function listCustomers({ search, active, page, pageSize, skip }) {
     pagination: {
       page,
       pageSize,
-      total: includeWalkIn ? total + 1 : total,
-      totalPages: Math.ceil((includeWalkIn ? total + 1 : total) / pageSize),
+      total: total + (matchesWalkIn ? 1 : 0),
+      totalPages: Math.ceil((total + (matchesWalkIn ? 1 : 0)) / pageSize),
     },
   };
 }

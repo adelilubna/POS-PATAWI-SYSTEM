@@ -32,7 +32,7 @@ export function DataTable({
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
-              className="border-b border-patawi-deep/10 last:border-b-0 hover:bg-patawi-warm"
+              className="border-b border-patawi-deep/10 last:border-b-0 transition-colors hover:bg-patawi-sage/40 focus-within:bg-patawi-sage/40"
             >
               {columns.map((column) => (
                 <td key={column.key} className="px-4 py-3 text-patawi-text">

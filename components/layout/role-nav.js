@@ -17,10 +17,10 @@ export function RoleNav({ navigation }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+            className={`rounded-lg px-3 py-2.5 text-sm font-medium focus-visible:outline-white ${
               active
-                ? "bg-patawi-deep text-white"
-                : "text-patawi-warm hover:bg-patawi-deep/80"
+                ? "bg-white text-patawi-forest shadow-sm"
+                : "text-neutral-300 hover:bg-neutral-800 hover:text-white"
             }`}
           >
             {item.label}

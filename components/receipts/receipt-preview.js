@@ -25,7 +25,7 @@ export function ReceiptPreview({
       open={open}
       onClose={onClose}
       title="Preview Struk"
-      description="Pilih ukuran thermal dan cetak dengan window.print."
+      description="Pilih ukuran kertas thermal, lalu cetak struk."
       size="lg"
       footer={
         <>
@@ -38,6 +38,12 @@ export function ReceiptPreview({
         </>
       }
     >
+      <style media="print">{`
+        @page {
+          size: ${paperWidth === "58" ? "58" : "80"}mm 297mm;
+          margin: ${paperWidth === "58" ? "2" : "3"}mm;
+        }
+      `}</style>
       <div className="space-y-5">
         <Select
           id="receipt-paper-width"

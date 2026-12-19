@@ -23,6 +23,7 @@ export async function authenticateWithEmail(email, password) {
       passwordHash: true,
       role: true,
       active: true,
+      sessionVersion: true,
     },
   });
 
@@ -38,5 +39,6 @@ export async function authenticateWithEmail(email, password) {
     name: user.name,
     email: user.email,
     role: user.role,
+    sessionVersion: user.sessionVersion,
   };
 }

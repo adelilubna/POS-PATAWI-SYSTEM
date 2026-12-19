@@ -1,0 +1,3212 @@
+{
+  "schemaVersion": 1,
+  "project": "PATAWI POS SYSTEM",
+  "stage": "foundation",
+  "totals": {
+    "frontend": 44,
+    "backend": 56,
+    "total": 100
+  },
+  "applicationCasesImplemented": 0,
+  "notes": [
+    "Metadata sesuai final review; bukan hasil eksekusi atau implementasi test.",
+    "FIELD cashierId tidak tersedia pada respons daftar transaksi; gunakan himpunan ID fixture.",
+    "FE-033 memerlukan refresh POS sebelum memeriksa meja karena pembatalan hanya memuat ulang daftar bill.",
+    "Perubahan checkout diperiksa pada Transaction.items; SavedBill.items tidak wajib ikut diubah.",
+    "Foundation smoke checks dihitung terpisah dari 100 skenario aplikasi."
+  ],
+  "cases": [
+    {
+      "id": "FE-001",
+      "suite": "frontend",
+      "module": "auth",
+      "name": "Login Owner",
+      "type": "positive",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "Buka /login",
+        "Isi akun Owner testing",
+        "Klik Masuk"
+      ],
+      "expectedResults": [
+        "URL /owner/dashboard dan dashboard Owner terlihat"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/auth/login-form.js",
+        "components/auth/logout-button.js",
+        "app/actions/auth.js",
+        "lib/validations/auth.js"
+      ]
+    },
+    {
+      "id": "FE-002",
+      "suite": "frontend",
+      "module": "auth",
+      "name": "Login Kasir",
+      "type": "positive",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "Buka /login",
+        "Isi akun Kasir A",
+        "Klik Masuk"
+      ],
+      "expectedResults": [
+        "URL /cashier/dashboard dan penjualan personal terlihat"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/auth/login-form.js",
+        "components/auth/logout-button.js",
+        "app/actions/auth.js",
+        "lib/validations/auth.js"
+      ]
+    },
+    {
+      "id": "FE-003",
+      "suite": "frontend",
+      "module": "auth",
+      "name": "Password salah",
+      "type": "negative",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "Buka /login",
+        "Isi email valid dan password salah minimal 8 karakter",
+        "Submit"
+      ],
+      "expectedResults": [
+        "Tetap pada login",
+        "Alert Email atau password salah."
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/auth/login-form.js",
+        "components/auth/logout-button.js",
+        "app/actions/auth.js",
+        "lib/validations/auth.js"
+      ]
+    },
+    {
+      "id": "FE-004",
+      "suite": "frontend",
+      "module": "auth",
+      "name": "Field login kosong",
+      "type": "negative",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "Buka /login",
+        "Kosongkan email dan password",
+        "Klik Masuk"
+      ],
+      "expectedResults": [
+        "validity.valueMissing aktif",
+        "Tidak masuk dashboard"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/auth/login-form.js",
+        "components/auth/logout-button.js",
+        "app/actions/auth.js",
+        "lib/validations/auth.js"
+      ]
+    },
+    {
+      "id": "FE-005",
+      "suite": "frontend",
+      "module": "auth",
+      "name": "Logout",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "Login Kasir A",
+        "Buka Menu profil dan klik Keluar",
+        "Buka kembali /cashier/pos"
+      ],
+      "expectedResults": [
+        "Kembali ke /login",
+        "Akses POS berikutnya dialihkan ke login"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/auth/login-form.js",
+        "components/auth/logout-button.js",
+        "app/actions/auth.js",
+        "lib/validations/auth.js"
+      ]
+    },
+    {
+      "id": "FE-006",
+      "suite": "frontend",
+      "module": "role-access",
+      "name": "Halaman Owner tanpa sesi",
+      "type": "negative",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Sesi awal dan role harus mengikuti kasus; kasus tanpa sesi tidak memakai helper login."
+      ],
+      "steps": [
+        "Pastikan tidak ada cookie sesi",
+        "Buka /owner/products"
+      ],
+      "expectedResults": [
+        "Dialihkan ke /login"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "proxy.js",
+        "lib/auth/authorization.js",
+        "lib/auth/dal.js"
+      ]
+    },
+    {
+      "id": "FE-007",
+      "suite": "frontend",
+      "module": "role-access",
+      "name": "Kasir membuka halaman Owner",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Sesi awal dan role harus mengikuti kasus; kasus tanpa sesi tidak memakai helper login."
+      ],
+      "steps": [
+        "Login Kasir A",
+        "Buka /owner/products langsung"
+      ],
+      "expectedResults": [
+        "Dialihkan ke /cashier/dashboard"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "proxy.js",
+        "lib/auth/authorization.js",
+        "lib/auth/dal.js"
+      ]
+    },
+    {
+      "id": "FE-008",
+      "suite": "frontend",
+      "module": "role-access",
+      "name": "Owner membuka halaman Kasir",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Sesi awal dan role harus mengikuti kasus; kasus tanpa sesi tidak memakai helper login."
+      ],
+      "steps": [
+        "Login Owner",
+        "Buka /cashier/dashboard"
+      ],
+      "expectedResults": [
+        "Dialihkan ke /owner/dashboard"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "proxy.js",
+        "lib/auth/authorization.js",
+        "lib/auth/dal.js"
+      ]
+    },
+    {
+      "id": "FE-009",
+      "suite": "frontend",
+      "module": "products",
+      "name": "Tambah produk",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "Buka Produk dan Tambah Produk",
+        "Isi nama, SKU unik, kategori, harga, modal, stok, dan minimum stok valid",
+        "Simpan"
+      ],
+      "expectedResults": [
+        "Notifikasi berhasil",
+        "Produk tampil sesuai data"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/product-manager.js",
+        "services/product-service.js"
+      ]
+    },
+    {
+      "id": "FE-010",
+      "suite": "frontend",
+      "module": "products",
+      "name": "Pencarian dan filter produk",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "Buka Produk",
+        "Cari CY-COFFEE",
+        "Pilih kategori fixture"
+      ],
+      "expectedResults": [
+        "Baris SKU yang sesuai terlihat",
+        "Harga Kopi Rp18.000"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/product-manager.js",
+        "services/product-service.js"
+      ]
+    },
+    {
+      "id": "FE-011",
+      "suite": "frontend",
+      "module": "products",
+      "name": "Edit harga produk",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "Buka Edit produk Kopi",
+        "Ubah harga menjadi 20000",
+        "Simpan dan reload"
+      ],
+      "expectedResults": [
+        "Harga menjadi Rp20.000 dan tetap tersimpan"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/product-manager.js",
+        "services/product-service.js"
+      ]
+    },
+    {
+      "id": "FE-012",
+      "suite": "frontend",
+      "module": "products",
+      "name": "Nonaktifkan produk bersejarah",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "Pilih produk dengan movement fixture",
+        "Hapus dan konfirmasi",
+        "Pilih filter Nonaktif"
+      ],
+      "expectedResults": [
+        "Produk active=false",
+        "Riwayat dipertahankan"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/product-manager.js",
+        "services/product-service.js"
+      ]
+    },
+    {
+      "id": "FE-013",
+      "suite": "frontend",
+      "module": "products",
+      "name": "Harga produk negatif",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "Isi semua field wajib form produk dengan valid",
+        "Isi harga jual -1",
+        "Submit"
+      ],
+      "expectedResults": [
+        "validity.rangeUnderflow aktif",
+        "Tidak ada request create produk dan produk tidak dibuat"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/product-manager.js",
+        "services/product-service.js"
+      ]
+    },
+    {
+      "id": "FE-014",
+      "suite": "frontend",
+      "module": "categories",
+      "name": "Tambah kategori",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "Buka Tambah Kategori",
+        "Isi CY Kategori Baru dan urutan 2",
+        "Simpan"
+      ],
+      "expectedResults": [
+        "Kategori baru tampil"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/category-manager.js",
+        "services/category-service.js"
+      ]
+    },
+    {
+      "id": "FE-015",
+      "suite": "frontend",
+      "module": "categories",
+      "name": "Cari kategori",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "Buka Kategori",
+        "Cari nama kategori fixture"
+      ],
+      "expectedResults": [
+        "Hasil sesuai pencarian"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/category-manager.js",
+        "services/category-service.js"
+      ]
+    },
+    {
+      "id": "FE-016",
+      "suite": "frontend",
+      "module": "categories",
+      "name": "Edit kategori",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "Edit kategori fixture",
+        "Ubah nama dan urutan",
+        "Simpan dan reload"
+      ],
+      "expectedResults": [
+        "Nama dan urutan baru tersimpan"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/category-manager.js",
+        "services/category-service.js"
+      ]
+    },
+    {
+      "id": "FE-017",
+      "suite": "frontend",
+      "module": "categories",
+      "name": "Hapus kategori kosong",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "Pilih kategori tanpa produk",
+        "Klik Hapus dan konfirmasi"
+      ],
+      "expectedResults": [
+        "Kategori hilang dari daftar"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/category-manager.js",
+        "services/category-service.js"
+      ]
+    },
+    {
+      "id": "FE-018",
+      "suite": "frontend",
+      "module": "categories",
+      "name": "Kategori terpakai tidak dapat dihapus",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "Buka Kategori",
+        "Temukan kategori dengan productCount lebih dari 0"
+      ],
+      "expectedResults": [
+        "Tombol Hapus kategori disabled"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/products/category-manager.js",
+        "services/category-service.js"
+      ]
+    },
+    {
+      "id": "FE-019",
+      "suite": "frontend",
+      "module": "customers",
+      "name": "Kasir menambah customer",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "Buka Customer dan Tambah Customer",
+        "Isi nama, telepon dan email unik",
+        "Simpan lalu cari customer"
+      ],
+      "expectedResults": [
+        "Customer tersimpan dan ditemukan"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/customers/customer-manager.js",
+        "app/(owner)/owner/customers/page.js",
+        "app/(cashier)/cashier/customers/page.js"
+      ]
+    },
+    {
+      "id": "FE-020",
+      "suite": "frontend",
+      "module": "customers",
+      "name": "Owner mengedit customer",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "Edit customer fixture",
+        "Ubah nama dan alamat",
+        "Simpan dan reload"
+      ],
+      "expectedResults": [
+        "Perubahan customer tetap tersimpan"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/customers/customer-manager.js",
+        "app/(owner)/owner/customers/page.js",
+        "app/(cashier)/cashier/customers/page.js"
+      ]
+    },
+    {
+      "id": "FE-021",
+      "suite": "frontend",
+      "module": "customers",
+      "name": "Format email customer tidak valid",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "Isi nama customer valid",
+        "Isi email bukan-email",
+        "Submit"
+      ],
+      "expectedResults": [
+        "validity.typeMismatch aktif",
+        "Tidak mengirim create customer"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/customers/customer-manager.js",
+        "app/(owner)/owner/customers/page.js",
+        "app/(cashier)/cashier/customers/page.js"
+      ]
+    },
+    {
+      "id": "FE-022",
+      "suite": "frontend",
+      "module": "customers",
+      "name": "Kasir tidak dapat mengedit customer",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "Buka daftar customer sebagai Kasir A",
+        "Periksa aksi customer fixture"
+      ],
+      "expectedResults": [
+        "Tombol Edit tidak tersedia"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/customers/customer-manager.js",
+        "app/(owner)/owner/customers/page.js",
+        "app/(cashier)/cashier/customers/page.js"
+      ]
+    },
+    {
+      "id": "FE-023",
+      "suite": "frontend",
+      "module": "inventory",
+      "name": "Restock produk",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "Buka Inventori dan Catat Stok pada Kopi",
+        "Pilih RESTOCK dan jumlah 5",
+        "Simpan"
+      ],
+      "expectedResults": [
+        "Stok 10 menjadi 15",
+        "Movement quantityDelta=5"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/inventory/inventory-manager.js",
+        "services/inventory-service.js"
+      ]
+    },
+    {
+      "id": "FE-024",
+      "suite": "frontend",
+      "module": "inventory",
+      "name": "Adjustment merupakan stok akhir",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "Catat Stok pada Kopi",
+        "Pilih ADJUSTMENT dan jumlah akhir 4",
+        "Simpan"
+      ],
+      "expectedResults": [
+        "Stok akhir 4",
+        "Movement quantityDelta=-6"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/inventory/inventory-manager.js",
+        "services/inventory-service.js"
+      ]
+    },
+    {
+      "id": "FE-025",
+      "suite": "frontend",
+      "module": "inventory",
+      "name": "Stock out berlebihan",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "Catat Stok pada Kopi",
+        "Pilih RETURN dan jumlah 11",
+        "Simpan"
+      ],
+      "expectedResults": [
+        "Notifikasi Stok tidak boleh menjadi negatif.",
+        "Stok tetap 10"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/inventory/inventory-manager.js",
+        "services/inventory-service.js"
+      ]
+    },
+    {
+      "id": "FE-026",
+      "suite": "frontend",
+      "module": "inventory",
+      "name": "Inventori Kasir hanya baca",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "Buka /cashier/inventory",
+        "Periksa daftar dan kolom Aksi"
+      ],
+      "expectedResults": [
+        "Ketersediaan produk terlihat",
+        "Catat Stok tidak tersedia dan Hanya lihat tampil"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/inventory/inventory-manager.js",
+        "services/inventory-service.js"
+      ]
+    },
+    {
+      "id": "FE-027",
+      "suite": "frontend",
+      "module": "pos-cart",
+      "name": "Tambah quantity cart",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 dan produk aktif stok nol tersedia."
+      ],
+      "steps": [
+        "Buka POS",
+        "Pilih Kopi",
+        "Tambah quantity menjadi 2"
+      ],
+      "expectedResults": [
+        "Quantity 2",
+        "Subtotal Rp36.000",
+        "Badge tetap 1 item karena satu jenis produk"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "components/pos/cart-item.js",
+        "components/pos/product-card.js"
+      ]
+    },
+    {
+      "id": "FE-028",
+      "suite": "frontend",
+      "module": "pos-cart",
+      "name": "Kurangi quantity sampai nol",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 dan produk aktif stok nol tersedia."
+      ],
+      "steps": [
+        "Tambahkan satu Kopi ke cart",
+        "Klik Kurangi sekali"
+      ],
+      "expectedResults": [
+        "Item hilang",
+        "Cart kosong",
+        "Charge disabled"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "components/pos/cart-item.js",
+        "components/pos/product-card.js"
+      ]
+    },
+    {
+      "id": "FE-029",
+      "suite": "frontend",
+      "module": "pos-cart",
+      "name": "Produk stok nol",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 dan produk aktif stok nol tersedia."
+      ],
+      "steps": [
+        "Buka katalog POS",
+        "Temukan produk fixture stok nol"
+      ],
+      "expectedResults": [
+        "Kartu produk disabled",
+        "Produk tidak masuk cart"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "components/pos/cart-item.js",
+        "components/pos/product-card.js"
+      ]
+    },
+    {
+      "id": "FE-030",
+      "suite": "frontend",
+      "module": "pos-cart",
+      "name": "Quantity melebihi stok",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 dan produk aktif stok nol tersedia."
+      ],
+      "steps": [
+        "Tambahkan Kopi hingga quantity 10",
+        "Coba tambah menjadi 11"
+      ],
+      "expectedResults": [
+        "Quantity tetap 10",
+        "Notifikasi Jumlah melebihi stok tersedia."
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "components/pos/cart-item.js",
+        "components/pos/product-card.js"
+      ]
+    },
+    {
+      "id": "FE-031",
+      "suite": "frontend",
+      "module": "saved-bills",
+      "name": "Save Bill Dine In",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "Tambahkan satu Kopi",
+        "Pilih Dine In dan meja tersedia",
+        "Save Bill lalu buka Saved Bills"
+      ],
+      "expectedResults": [
+        "Bill tersimpan",
+        "Meja OCCUPIED",
+        "Stok tidak berkurang dan belum ada penjualan"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "components/pos/saved-bills-drawer.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-032",
+      "suite": "frontend",
+      "module": "saved-bills",
+      "name": "Edit Saved Bill",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "Buka bill fixture milik A",
+        "Ubah quantity dan catatan",
+        "Save Bill lalu buka kembali bill yang sama"
+      ],
+      "expectedResults": [
+        "ID bill tetap",
+        "Quantity dan catatan terbaru tersimpan",
+        "Tidak mensyaratkan ID saved bill item tetap"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "components/pos/saved-bills-drawer.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-033",
+      "suite": "frontend",
+      "module": "saved-bills",
+      "name": "Batalkan Saved Bill",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "Buka Saved Bills",
+        "Batalkan bill Dine In fixture dan konfirmasi",
+        "Pastikan bill hilang lalu refresh POS"
+      ],
+      "expectedResults": [
+        "Bill tidak ada di daftar aktif",
+        "Setelah refresh meja tersedia",
+        "Status DB CANCELLED"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "components/pos/saved-bills-drawer.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-034",
+      "suite": "frontend",
+      "module": "saved-bills",
+      "name": "Save Bill tanpa meja",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "Isi cart",
+        "Pilih Dine In tanpa meja",
+        "Klik Save Bill"
+      ],
+      "expectedResults": [
+        "Notifikasi Pilih meja untuk Dine In.",
+        "Bill tidak dibuat"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "components/pos/saved-bills-drawer.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-035",
+      "suite": "frontend",
+      "module": "checkout",
+      "name": "Pembayaran Cash",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "Isi satu Kopi dan Take Away",
+        "Charge",
+        "Pilih Cash dan bayar 20000"
+      ],
+      "expectedResults": [
+        "Pembayaran Berhasil",
+        "Total 18000",
+        "Kembalian 2000"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-036",
+      "suite": "frontend",
+      "module": "checkout",
+      "name": "Pembayaran Transfer",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "Isi satu Kopi dan Take Away",
+        "Charge dan pilih TRANSFER",
+        "Centang konfirmasi lalu Bayar"
+      ],
+      "expectedResults": [
+        "Pembayaran Berhasil",
+        "Metode TRANSFER tercatat"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-037",
+      "suite": "frontend",
+      "module": "checkout",
+      "name": "Pembayaran QRIS",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "Isi satu Kopi dan Take Away",
+        "Charge dan pilih QRIS",
+        "Centang konfirmasi lalu Bayar"
+      ],
+      "expectedResults": [
+        "Pembayaran Berhasil",
+        "Metode QRIS tercatat"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-038",
+      "suite": "frontend",
+      "module": "checkout",
+      "name": "Cash kurang dari total",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "Isi satu Kopi dan Take Away",
+        "Charge",
+        "Bayar Cash 17000"
+      ],
+      "expectedResults": [
+        "Notifikasi Jumlah pembayaran kurang dari total.",
+        "Modal tetap terbuka",
+        "Tidak ada transaksi baru"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-039",
+      "suite": "frontend",
+      "module": "checkout",
+      "name": "Transfer belum dikonfirmasi",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "Isi satu Kopi dan Take Away",
+        "Charge dan pilih TRANSFER",
+        "Biarkan konfirmasi tidak dicentang"
+      ],
+      "expectedResults": [
+        "Tombol Bayar disabled",
+        "Tidak ada request checkout"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-040",
+      "suite": "frontend",
+      "module": "checkout",
+      "name": "Checkout perubahan terbaru bill",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "Buka bill Dine In milik A",
+        "Ubah menjadi Take Away, quantity 2, diskon FIXED 2000",
+        "Bayar Cash 50000"
+      ],
+      "expectedResults": [
+        "Transaction memakai quantity 2",
+        "Total 34000 dan kembalian 16000",
+        "Meja lama dilepas",
+        "Tidak mensyaratkan SavedBill.items ikut diubah"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/pos/pos-workspace.js",
+        "services/pos-service.js"
+      ]
+    },
+    {
+      "id": "FE-041",
+      "suite": "frontend",
+      "module": "transaction-history",
+      "name": "Riwayat personal Kasir",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Fixture transaksi PAID A dan B lengkap dan konsisten; jangan bergantung pada test lain."
+      ],
+      "steps": [
+        "Siapkan fixture transaksi A dan B",
+        "Buka Riwayat sebagai A"
+      ],
+      "expectedResults": [
+        "Hanya ID dan nomor transaksi milik A yang tampil"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/transactions/transaction-history.js",
+        "components/receipts/receipt-preview.js"
+      ]
+    },
+    {
+      "id": "FE-042",
+      "suite": "frontend",
+      "module": "transaction-history",
+      "name": "Filter riwayat",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Fixture transaksi PAID A dan B lengkap dan konsisten; jangan bergantung pada test lain."
+      ],
+      "steps": [
+        "Siapkan transaksi CASH dan TRANSFER milik A",
+        "Pilih filter TRANSFER",
+        "Cari nomor transaksi TRANSFER"
+      ],
+      "expectedResults": [
+        "Baris sesuai payment method dan nomor transaksi"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/transactions/transaction-history.js",
+        "components/receipts/receipt-preview.js"
+      ]
+    },
+    {
+      "id": "FE-043",
+      "suite": "frontend",
+      "module": "transaction-history",
+      "name": "Detail dan preview struk",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Fixture transaksi PAID A dan B lengkap dan konsisten; jangan bergantung pada test lain."
+      ],
+      "steps": [
+        "Buka Detail transaksi PAID sendiri",
+        "Tutup lalu Reprint",
+        "Pilih 58 lalu 80 pada Ukuran printer"
+      ],
+      "expectedResults": [
+        "Detail sesuai fixture",
+        "Preview memakai receipt-58 lalu receipt-80",
+        "Tidak mengklaim hasil printer fisik atau dimensi PDF"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/transactions/transaction-history.js",
+        "components/receipts/receipt-preview.js"
+      ]
+    },
+    {
+      "id": "FE-044",
+      "suite": "frontend",
+      "module": "transaction-history",
+      "name": "Riwayat tanpa hasil pencarian",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Fixture transaksi PAID A dan B lengkap dan konsisten; jangan bergantung pada test lain."
+      ],
+      "steps": [
+        "Buka Riwayat",
+        "Cari nomor transaksi yang tidak ada"
+      ],
+      "expectedResults": [
+        "Empty state Belum ada transaksi",
+        "Transaksi lain tidak ditampilkan"
+      ],
+      "requests": [],
+      "sourceFiles": [
+        "components/transactions/transaction-history.js",
+        "components/receipts/receipt-preview.js"
+      ]
+    },
+    {
+      "id": "BE-001",
+      "suite": "backend",
+      "module": "auth",
+      "name": "Login API Owner",
+      "type": "positive",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "POST login dengan akun Owner testing"
+      ],
+      "expectedResults": [
+        "200",
+        "body.user.role=OWNER",
+        "Cookie patawi_session dibuat"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/auth-service.js",
+        "lib/auth/session.js",
+        "lib/validations/auth.js",
+        "app/api/auth/login/route.js"
+      ]
+    },
+    {
+      "id": "BE-002",
+      "suite": "backend",
+      "module": "auth",
+      "name": "Login API Kasir",
+      "type": "positive",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "POST login dengan akun Kasir A"
+      ],
+      "expectedResults": [
+        "200",
+        "body.user.role=KASIR",
+        "Password dan passwordHash tidak dikembalikan"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/auth-service.js",
+        "lib/auth/session.js",
+        "lib/validations/auth.js",
+        "app/api/auth/login/route.js"
+      ]
+    },
+    {
+      "id": "BE-003",
+      "suite": "backend",
+      "module": "auth",
+      "name": "API password salah",
+      "type": "negative",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "POST login memakai email valid dan password salah minimal 8 karakter"
+      ],
+      "expectedResults": [
+        "401",
+        "body.error berisi Email atau password salah."
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "expectedStatus": 401
+        }
+      ],
+      "sourceFiles": [
+        "services/auth-service.js",
+        "lib/auth/session.js",
+        "lib/validations/auth.js",
+        "app/api/auth/login/route.js"
+      ]
+    },
+    {
+      "id": "BE-004",
+      "suite": "backend",
+      "module": "auth",
+      "name": "API JSON rusak",
+      "type": "negative",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "POST /api/auth/login dengan body string { dan Content-Type application/json"
+      ],
+      "expectedResults": [
+        "400",
+        "body.error=Format permintaan tidak valid."
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/auth-service.js",
+        "lib/auth/session.js",
+        "lib/validations/auth.js",
+        "app/api/auth/login/route.js"
+      ]
+    },
+    {
+      "id": "BE-005",
+      "suite": "backend",
+      "module": "auth",
+      "name": "API password pendek",
+      "type": "negative",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "POST login dengan email valid dan password 7 karakter"
+      ],
+      "expectedResults": [
+        "400",
+        "Error minimal 8 karakter"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/auth-service.js",
+        "lib/auth/session.js",
+        "lib/validations/auth.js",
+        "app/api/auth/login/route.js"
+      ]
+    },
+    {
+      "id": "BE-006",
+      "suite": "backend",
+      "module": "auth",
+      "name": "API akun nonaktif",
+      "type": "negative",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "POST login memakai akun active=false dan password benar"
+      ],
+      "expectedResults": [
+        "401",
+        "Tidak memperoleh sesi valid"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "expectedStatus": 401
+        }
+      ],
+      "sourceFiles": [
+        "services/auth-service.js",
+        "lib/auth/session.js",
+        "lib/validations/auth.js",
+        "app/api/auth/login/route.js"
+      ]
+    },
+    {
+      "id": "BE-007",
+      "suite": "backend",
+      "module": "auth",
+      "name": "API logout dan session",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Akun Owner, Kasir A dan akun nonaktif testing akan disediakan pada tahap database."
+      ],
+      "steps": [
+        "Login Kasir A",
+        "POST /api/auth/logout",
+        "GET /api/auth/session"
+      ],
+      "expectedResults": [
+        "Logout 200 dan success=true",
+        "Session sesudah logout 401"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "expectedStatus": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/logout",
+          "expectedStatus": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/auth/session",
+          "expectedStatus": 401
+        }
+      ],
+      "sourceFiles": [
+        "services/auth-service.js",
+        "lib/auth/session.js",
+        "lib/validations/auth.js",
+        "app/api/auth/login/route.js",
+        "app/api/auth/logout/route.js",
+        "app/api/auth/session/route.js"
+      ]
+    },
+    {
+      "id": "BE-008",
+      "suite": "backend",
+      "module": "role-access",
+      "name": "API tanpa sesi",
+      "type": "negative",
+      "role": "NONE",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Sesi awal dan role harus mengikuti kasus; kasus tanpa sesi tidak memakai helper login."
+      ],
+      "steps": [
+        "Kosongkan cookie sesi",
+        "GET /api/owner/products"
+      ],
+      "expectedResults": [
+        "401",
+        "body.error"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/owner/products",
+          "expectedStatus": 401
+        }
+      ],
+      "sourceFiles": [
+        "lib/auth/api-authorization.js",
+        "lib/auth/roles.js",
+        "app/api/owner/products/route.js"
+      ]
+    },
+    {
+      "id": "BE-009",
+      "suite": "backend",
+      "module": "role-access",
+      "name": "Kasir membuat produk",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Sesi awal dan role harus mengikuti kasus; kasus tanpa sesi tidak memakai helper login."
+      ],
+      "steps": [
+        "POST produk dengan semua field valid sebagai Kasir A"
+      ],
+      "expectedResults": [
+        "403",
+        "Produk tidak dibuat"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/products",
+          "expectedStatus": 403
+        }
+      ],
+      "sourceFiles": [
+        "lib/auth/api-authorization.js",
+        "lib/auth/roles.js",
+        "app/api/owner/products/route.js"
+      ]
+    },
+    {
+      "id": "BE-010",
+      "suite": "backend",
+      "module": "role-access",
+      "name": "Owner mengakses cashier me",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Sesi awal dan role harus mengikuti kasus; kasus tanpa sesi tidak memakai helper login."
+      ],
+      "steps": [
+        "GET /api/cashier/me sebagai Owner"
+      ],
+      "expectedResults": [
+        "403",
+        "body.error"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/cashier/me",
+          "expectedStatus": 403
+        }
+      ],
+      "sourceFiles": [
+        "lib/auth/api-authorization.js",
+        "lib/auth/roles.js",
+        "app/api/cashier/me/route.js"
+      ]
+    },
+    {
+      "id": "BE-011",
+      "suite": "backend",
+      "module": "products",
+      "name": "Create produk API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "POST produk dengan SKU unik, kategori valid, harga 18000, stok 10"
+      ],
+      "expectedResults": [
+        "201",
+        "Respons mempunyai id dan inventory.id",
+        "GET detail menunjukkan stok 10",
+        "Initial movement dicatat melalui inspeksi terpisah"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/products",
+          "expectedStatus": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/owner/products/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/product-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/products/route.js",
+        "app/api/owner/products/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-012",
+      "suite": "backend",
+      "module": "products",
+      "name": "Read produk API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "GET daftar produk dengan pencarian SKU",
+        "GET detail ID fixture"
+      ],
+      "expectedResults": [
+        "200 untuk kedua request",
+        "products dan pagination tersedia pada daftar",
+        "Detail berisi harga, kategori dan inventory sesuai"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/owner/products",
+          "expectedStatus": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/owner/products/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/product-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/products/route.js",
+        "app/api/owner/products/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-013",
+      "suite": "backend",
+      "module": "products",
+      "name": "Update produk API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "PATCH produk fixture dengan price=20000",
+        "GET detail kembali"
+      ],
+      "expectedResults": [
+        "200",
+        "price=20000 tersimpan"
+      ],
+      "requests": [
+        {
+          "method": "PATCH",
+          "path": "/api/owner/products/:id",
+          "expectedStatus": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/owner/products/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/product-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/products/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-014",
+      "suite": "backend",
+      "module": "products",
+      "name": "Nonaktifkan produk berdependensi API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "DELETE produk fixture dengan inventory movement"
+      ],
+      "expectedResults": [
+        "200",
+        "deleted=false",
+        "deactivated=true",
+        "active=false dan riwayat tetap ada"
+      ],
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/owner/products/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/product-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/products/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-015",
+      "suite": "backend",
+      "module": "products",
+      "name": "API harga negatif",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "POST produk dengan price=-1 dan field lain valid"
+      ],
+      "expectedResults": [
+        "400",
+        "Tidak ada produk baru"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/products",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/product-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/products/route.js"
+      ]
+    },
+    {
+      "id": "BE-016",
+      "suite": "backend",
+      "module": "products",
+      "name": "API SKU duplikat",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "POST produk dengan SKU fixture yang sudah ada dan field lain valid"
+      ],
+      "expectedResults": [
+        "400",
+        "Jumlah produk dengan SKU tersebut tetap satu"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/products",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/product-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/products/route.js"
+      ]
+    },
+    {
+      "id": "BE-017",
+      "suite": "backend",
+      "module": "products",
+      "name": "API produk tidak ditemukan",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kategori aktif dan produk CY-COFFEE tersedia; fixture penghapusan memiliki movement."
+      ],
+      "steps": [
+        "GET detail ID produk yang tidak ada"
+      ],
+      "expectedResults": [
+        "404",
+        "body.error"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/owner/products/:id",
+          "expectedStatus": 404
+        }
+      ],
+      "sourceFiles": [
+        "services/product-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/products/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-018",
+      "suite": "backend",
+      "module": "categories",
+      "name": "Create kategori API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "POST kategori bernama unik dengan sortOrder valid"
+      ],
+      "expectedResults": [
+        "201",
+        "Objek kategori tersimpan"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/categories",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/category-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/categories/route.js"
+      ]
+    },
+    {
+      "id": "BE-019",
+      "suite": "backend",
+      "module": "categories",
+      "name": "Read kategori API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "GET kategori dengan search nama fixture"
+      ],
+      "expectedResults": [
+        "200",
+        "categories dan pagination sesuai"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/owner/categories",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/category-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/categories/route.js"
+      ]
+    },
+    {
+      "id": "BE-020",
+      "suite": "backend",
+      "module": "categories",
+      "name": "Update kategori API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "PATCH kategori dengan nama dan sortOrder baru"
+      ],
+      "expectedResults": [
+        "200",
+        "Nilai baru tersimpan"
+      ],
+      "requests": [
+        {
+          "method": "PATCH",
+          "path": "/api/owner/categories/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/category-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/categories/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-021",
+      "suite": "backend",
+      "module": "categories",
+      "name": "Delete kategori kosong API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "DELETE kategori fixture tanpa produk"
+      ],
+      "expectedResults": [
+        "200",
+        "success=true",
+        "Kategori tidak ada di DB"
+      ],
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/owner/categories/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/category-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/categories/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-022",
+      "suite": "backend",
+      "module": "categories",
+      "name": "Delete kategori terpakai API",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "DELETE kategori fixture dengan produk"
+      ],
+      "expectedResults": [
+        "409",
+        "Kategori dan produk tetap ada"
+      ],
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/owner/categories/:id",
+          "expectedStatus": 409
+        }
+      ],
+      "sourceFiles": [
+        "services/category-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/categories/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-023",
+      "suite": "backend",
+      "module": "categories",
+      "name": "API nama kategori kosong",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tersedia kategori kosong dan kategori yang digunakan produk."
+      ],
+      "steps": [
+        "POST kategori dengan nama berisi spasi"
+      ],
+      "expectedResults": [
+        "400",
+        "Tidak membuat kategori"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/categories",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/category-service.js",
+        "lib/validations/master-data.js",
+        "app/api/owner/categories/route.js"
+      ]
+    },
+    {
+      "id": "BE-024",
+      "suite": "backend",
+      "module": "customers",
+      "name": "Kasir create customer API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "POST customer dengan nama dan email unik sebagai A"
+      ],
+      "expectedResults": [
+        "201",
+        "Objek customer tersimpan"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/customers",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/customer-service.js",
+        "lib/validations/master-data.js",
+        "app/api/customers/route.js"
+      ]
+    },
+    {
+      "id": "BE-025",
+      "suite": "backend",
+      "module": "customers",
+      "name": "Pagination customer API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "Siapkan tepat enam customer tanpa filter pencarian",
+        "GET halaman 1 dan 2 dengan pageSize=2"
+      ],
+      "expectedResults": [
+        "200",
+        "pagination.total=7 termasuk Walk-in",
+        "Tidak ada ID tumpang tindih antarhalaman"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/customers",
+          "expectedStatus": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/customers",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/customer-service.js",
+        "lib/validations/master-data.js",
+        "app/api/customers/route.js"
+      ]
+    },
+    {
+      "id": "BE-026",
+      "suite": "backend",
+      "module": "customers",
+      "name": "Owner update customer API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "PATCH nama dan alamat customer fixture",
+        "GET detail kembali"
+      ],
+      "expectedResults": [
+        "200",
+        "Nama dan alamat diperbarui"
+      ],
+      "requests": [
+        {
+          "method": "PATCH",
+          "path": "/api/customers/:id",
+          "expectedStatus": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/customers/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/customer-service.js",
+        "lib/validations/master-data.js",
+        "app/api/customers/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-027",
+      "suite": "backend",
+      "module": "customers",
+      "name": "Kasir update customer API",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "PATCH customer fixture dengan payload valid"
+      ],
+      "expectedResults": [
+        "403",
+        "Data tidak berubah"
+      ],
+      "requests": [
+        {
+          "method": "PATCH",
+          "path": "/api/customers/:id",
+          "expectedStatus": 403
+        }
+      ],
+      "sourceFiles": [
+        "services/customer-service.js",
+        "lib/validations/master-data.js",
+        "app/api/customers/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-028",
+      "suite": "backend",
+      "module": "customers",
+      "name": "Walk-in tidak dapat diubah API",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "PATCH /api/customers/walk-in sebagai Owner"
+      ],
+      "expectedResults": [
+        "400",
+        "Walk-in tetap seperti semula"
+      ],
+      "requests": [
+        {
+          "method": "PATCH",
+          "path": "/api/customers/:id",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/customer-service.js",
+        "lib/validations/master-data.js",
+        "app/api/customers/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-029",
+      "suite": "backend",
+      "module": "customers",
+      "name": "API email customer duplikat",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Tepat enam customer testing unik; Walk-in bersifat virtual."
+      ],
+      "steps": [
+        "POST customer dengan email fixture yang sudah tersedia"
+      ],
+      "expectedResults": [
+        "400",
+        "Tidak menambah customer"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/customers",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/customer-service.js",
+        "lib/validations/master-data.js",
+        "app/api/customers/route.js"
+      ]
+    },
+    {
+      "id": "BE-030",
+      "suite": "backend",
+      "module": "inventory",
+      "name": "Restock API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "POST RESTOCK quantity=5 pada stok 10"
+      ],
+      "expectedResults": [
+        "201",
+        "quantityBefore=10",
+        "quantityDelta=5",
+        "quantityAfter=15",
+        "Movement baru tersimpan"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/inventory/movements",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/inventory-service.js",
+        "app/api/owner/inventory/movements/route.js"
+      ]
+    },
+    {
+      "id": "BE-031",
+      "suite": "backend",
+      "module": "inventory",
+      "name": "Adjustment API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "POST ADJUSTMENT quantity=4 pada stok 10"
+      ],
+      "expectedResults": [
+        "201",
+        "quantityBefore=10",
+        "quantityDelta=-6",
+        "quantityAfter=4"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/inventory/movements",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/inventory-service.js",
+        "app/api/owner/inventory/movements/route.js"
+      ]
+    },
+    {
+      "id": "BE-032",
+      "suite": "backend",
+      "module": "inventory",
+      "name": "Stock out API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "POST RETURN quantity=3 pada stok 10"
+      ],
+      "expectedResults": [
+        "201",
+        "quantityBefore=10",
+        "quantityDelta=-3",
+        "quantityAfter=7"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/inventory/movements",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/inventory-service.js",
+        "app/api/owner/inventory/movements/route.js"
+      ]
+    },
+    {
+      "id": "BE-033",
+      "suite": "backend",
+      "module": "inventory",
+      "name": "Stock out berlebihan API",
+      "type": "negative",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "POST RETURN quantity=11 pada stok 10"
+      ],
+      "expectedResults": [
+        "400",
+        "Stok dan jumlah movement tidak berubah"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/inventory/movements",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/inventory-service.js",
+        "app/api/owner/inventory/movements/route.js"
+      ]
+    },
+    {
+      "id": "BE-034",
+      "suite": "backend",
+      "module": "inventory",
+      "name": "Kasir mutasi stok API",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi trackStock=true, quantity=10, reservedQuantity=0."
+      ],
+      "steps": [
+        "POST inventory movements dengan operasi valid sebagai A"
+      ],
+      "expectedResults": [
+        "403",
+        "Stok tidak berubah"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/owner/inventory/movements",
+          "expectedStatus": 403
+        }
+      ],
+      "sourceFiles": [
+        "services/inventory-service.js",
+        "app/api/owner/inventory/movements/route.js"
+      ]
+    },
+    {
+      "id": "BE-035",
+      "suite": "backend",
+      "module": "pos-catalog",
+      "name": "Katalog POS API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10, produk aktif stok nol dan produk nonaktif tersedia."
+      ],
+      "steps": [
+        "GET /api/pos/catalog dengan fixture aktif, nonaktif, dan stok nol"
+      ],
+      "expectedResults": [
+        "200",
+        "products/categories/tables/settings tersedia",
+        "Produk nonaktif tidak ada",
+        "Produk aktif stok nol memiliki stockQuantity=0"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/pos/catalog",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/catalog/route.js"
+      ]
+    },
+    {
+      "id": "BE-036",
+      "suite": "backend",
+      "module": "pos-catalog",
+      "name": "Checkout cart kosong API",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10, produk aktif stok nol dan produk nonaktif tersedia."
+      ],
+      "steps": [
+        "POST checkout dengan items=[] dan field lainnya valid"
+      ],
+      "expectedResults": [
+        "400",
+        "Tidak membuat transaksi"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-037",
+      "suite": "backend",
+      "module": "pos-catalog",
+      "name": "Checkout quantity nol API",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10, produk aktif stok nol dan produk nonaktif tersedia."
+      ],
+      "steps": [
+        "POST checkout dengan quantity=0 dan field lainnya valid"
+      ],
+      "expectedResults": [
+        "400",
+        "Stok tidak berubah"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-038",
+      "suite": "backend",
+      "module": "saved-bills",
+      "name": "Create Saved Bill Dine In API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "POST bill dengan item name/price/quantity valid dan meja tersedia",
+        "GET bill yang dibuat"
+      ],
+      "expectedResults": [
+        "201 pada create dengan id/billNumber/createdAt",
+        "GET 200",
+        "DB status SAVED dan meja OCCUPIED",
+        "Stok tidak berkurang dan transaksi belum dibuat"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/bills",
+          "expectedStatus": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/pos/bills/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/bills/route.js",
+        "app/api/pos/bills/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-039",
+      "suite": "backend",
+      "module": "saved-bills",
+      "name": "Update Saved Bill API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "POST bill memakai billId fixture dan quantity/catatan baru",
+        "GET bill kembali"
+      ],
+      "expectedResults": [
+        "201 dengan id/billNumber/updatedAt",
+        "ID bill tetap",
+        "GET 200 dengan isi baru",
+        "Tidak mensyaratkan ID items tetap"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/bills",
+          "expectedStatus": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/pos/bills/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/bills/route.js",
+        "app/api/pos/bills/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-040",
+      "suite": "backend",
+      "module": "saved-bills",
+      "name": "Read Saved Bill sendiri API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "GET bill milik A sebagai A"
+      ],
+      "expectedResults": [
+        "200",
+        "Items, orderType dan diskon sesuai fixture"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/pos/bills/:id",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/bills/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-041",
+      "suite": "backend",
+      "module": "saved-bills",
+      "name": "Cancel Saved Bill sendiri API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "DELETE bill Dine In milik A",
+        "GET bill aktif yang sama"
+      ],
+      "expectedResults": [
+        "DELETE 200 dan success=true",
+        "DB CANCELLED dan meja AVAILABLE",
+        "GET berikutnya 404"
+      ],
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/pos/bills/:id",
+          "expectedStatus": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/pos/bills/:id",
+          "expectedStatus": 404
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/bills/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-042",
+      "suite": "backend",
+      "module": "saved-bills",
+      "name": "Read bill Kasir lain API",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "GET bill milik B sebagai A"
+      ],
+      "expectedResults": [
+        "404",
+        "Detail bill tidak dikembalikan"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/pos/bills/:id",
+          "expectedStatus": 404
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/bills/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-043",
+      "suite": "backend",
+      "module": "saved-bills",
+      "name": "Cancel bill Kasir lain API",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Bill fixture milik A/B disiapkan per kasus; satu bill aktif pada meja yang diuji."
+      ],
+      "steps": [
+        "DELETE bill milik B sebagai A"
+      ],
+      "expectedResults": [
+        "400",
+        "Bill B tetap SAVED"
+      ],
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/api/pos/bills/:id",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/bills/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-044",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "Cash checkout API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "POST satu Kopi TAKE_AWAY CASH paidAmount=20000 dengan key baru"
+      ],
+      "expectedResults": [
+        "201",
+        "totalAmount=18000",
+        "changeAmount=2000",
+        "idempotent=false",
+        "DB PAID, stok 9, satu payment amount=20000"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-045",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "Transfer checkout API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "POST satu Kopi TRANSFER paidAmount=18000 dan paymentConfirmed=true"
+      ],
+      "expectedResults": [
+        "201",
+        "Payment TRANSFER CONFIRMED diperiksa melalui detail atau DB"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-046",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "QRIS checkout API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "POST satu Kopi QRIS paidAmount=18000 dan paymentConfirmed=true"
+      ],
+      "expectedResults": [
+        "201",
+        "Payment QRIS CONFIRMED diperiksa melalui detail atau DB"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-047",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "API pembayaran kurang",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "POST Cash paidAmount=17000 untuk satu Kopi seharga 18000"
+      ],
+      "expectedResults": [
+        "400",
+        "Tidak ada tambahan Transaction, Payment atau SALE movement",
+        "Stok tetap 10"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-048",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "API Transfer tanpa konfirmasi",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "POST TRANSFER dengan paymentConfirmed=false dan field lain valid"
+      ],
+      "expectedResults": [
+        "400",
+        "Tidak membuat transaksi"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-049",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "API stok kurang dan rollback meja",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "POST DINE_IN dengan meja AVAILABLE dan quantity=11 pada stok 10",
+        "Gunakan pembayaran mencukupi"
+      ],
+      "expectedResults": [
+        "400",
+        "Stok tetap 10",
+        "Tidak ada transaksi/payment/SALE movement baru",
+        "Meja AVAILABLE dan TableClaim tidak tersisa"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-050",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "Idempotency Kasir sama",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "POST checkout valid sebagai A",
+        "Ulangi payload valid dan idempotencyKey yang sama tanpa reset di tengah"
+      ],
+      "expectedResults": [
+        "Kedua respons 201",
+        "ID sama",
+        "Respons kedua idempotent=true",
+        "Stok berkurang sekali dan hanya satu transaksi/payment/SALE movement"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 201
+        },
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-051",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "Idempotency key milik Kasir lain",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "A menyelesaikan checkout",
+        "B POST checkout valid memakai key A"
+      ],
+      "expectedResults": [
+        "400",
+        "Tidak membuat transaksi tambahan",
+        "Detail transaksi A tidak bocor"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 201
+        },
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 400
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-052",
+      "suite": "backend",
+      "module": "checkout",
+      "name": "Checkout perubahan bill API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P0",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Kopi harga 18000 stok 10 reservedQuantity=0; pajak dan service charge nonaktif; key unik kecuali pengulangan yang disengaja."
+      ],
+      "steps": [
+        "Siapkan bill Dine In milik A",
+        "POST checkout dengan savedBillId, TAKE_AWAY, quantity=2, FIXED discount=2000 dan paidAmount=50000"
+      ],
+      "expectedResults": [
+        "201",
+        "totalAmount=34000",
+        "changeAmount=16000",
+        "Transaction.items quantity=2",
+        "Stok 8, bill CHECKED_OUT dan meja lama AVAILABLE",
+        "SavedBill.items tidak wajib diubah"
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/pos/checkout",
+          "expectedStatus": 201
+        }
+      ],
+      "sourceFiles": [
+        "services/pos-service.js",
+        "app/api/pos/checkout/route.js"
+      ]
+    },
+    {
+      "id": "BE-053",
+      "suite": "backend",
+      "module": "transactions",
+      "name": "Riwayat personal API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Fixture transaksi PAID A dan B lengkap dan konsisten; jangan bergantung pada test lain."
+      ],
+      "steps": [
+        "Siapkan transaksi A dan B",
+        "GET /api/transactions sebagai A"
+      ],
+      "expectedResults": [
+        "200",
+        "Himpunan ID transactions tepat milik A dan tidak mengandung ID milik B",
+        "Tidak mengasumsikan field cashierId ada di respons"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/transactions",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/transaction-service.js",
+        "services/receipt-service.js",
+        "app/api/transactions/route.js"
+      ]
+    },
+    {
+      "id": "BE-054",
+      "suite": "backend",
+      "module": "transactions",
+      "name": "Riwayat Owner API",
+      "type": "positive",
+      "role": "OWNER",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Fixture transaksi PAID A dan B lengkap dan konsisten; jangan bergantung pada test lain."
+      ],
+      "steps": [
+        "Siapkan transaksi A dan B",
+        "GET /api/transactions sebagai Owner"
+      ],
+      "expectedResults": [
+        "200",
+        "IDs transaksi A dan B tersedia"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/transactions",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/transaction-service.js",
+        "services/receipt-service.js",
+        "app/api/transactions/route.js"
+      ]
+    },
+    {
+      "id": "BE-055",
+      "suite": "backend",
+      "module": "transactions",
+      "name": "Detail transaksi Kasir lain API",
+      "type": "negative",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Fixture transaksi PAID A dan B lengkap dan konsisten; jangan bergantung pada test lain."
+      ],
+      "steps": [
+        "GET detail transaksi B sebagai A"
+      ],
+      "expectedResults": [
+        "404",
+        "Detail tidak dikembalikan"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/transactions/:id",
+          "expectedStatus": 404
+        }
+      ],
+      "sourceFiles": [
+        "services/transaction-service.js",
+        "services/receipt-service.js",
+        "app/api/transactions/[id]/route.js"
+      ]
+    },
+    {
+      "id": "BE-056",
+      "suite": "backend",
+      "module": "transactions",
+      "name": "Receipt tanpa transaksi tambahan API",
+      "type": "positive",
+      "role": "KASIR",
+      "priority": "P1",
+      "implementationStatus": "planned",
+      "preconditions": [
+        "Database testing dan fixture belum diimplementasikan pada Tahap 1.",
+        "Fixture transaksi PAID A dan B lengkap dan konsisten; jangan bergantung pada test lain."
+      ],
+      "steps": [
+        "GET receipt transaksi PAID sendiri",
+        "Bandingkan jumlah transaksi/payment sebelum dan sesudah"
+      ],
+      "expectedResults": [
+        "200",
+        "body.business, paperWidth dan transaction sesuai",
+        "Tidak ada transaksi/payment tambahan",
+        "Receipt payments tidak mensyaratkan field status"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/transactions/:id/receipt",
+          "expectedStatus": 200
+        }
+      ],
+      "sourceFiles": [
+        "services/transaction-service.js",
+        "services/receipt-service.js",
+        "app/api/transactions/[id]/receipt/route.js"
+      ]
+    }
+  ]
+}

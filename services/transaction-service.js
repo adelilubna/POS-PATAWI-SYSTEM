@@ -57,6 +57,7 @@ export async function listTransactions({
     where.OR = [
       { transactionNumber: { contains: search } },
       { cashierName: { contains: search } },
+      { customerName: { contains: search } },
       { customer: { name: { contains: search } } },
     ];
   }
@@ -68,6 +69,7 @@ export async function listTransactions({
         id: true,
         transactionNumber: true,
         cashierName: true,
+      customerName: true,
         orderType: true,
         status: true,
         totalAmount: true,
@@ -111,7 +113,7 @@ export async function listTransactions({
       totalAmount: decimalToNumber(transaction.totalAmount),
       paidAt: transaction.paidAt,
       tableNumber: transaction.table?.number ?? null,
-      customerName: transaction.customer?.name ?? null,
+      customerName: transaction.customerName || transaction.customer?.name || null,
       paymentMethods: transaction.payments
         .filter((payment) => payment.status === "CONFIRMED")
         .map((payment) => payment.method),
@@ -138,6 +140,7 @@ export async function getTransactionDetail({
       id: true,
       transactionNumber: true,
       cashierName: true,
+      customerName: true,
       orderType: true,
       status: true,
       subtotal: true,
@@ -213,7 +216,7 @@ export async function getTransactionDetail({
     changeAmount: decimalToNumber(transaction.changeAmount),
     paidAt: transaction.paidAt,
     createdAt: transaction.createdAt,
-    customer: transaction.customer,
+    customer: transaction.customerName ? { ...transaction.customer, name: transaction.customerName } : transaction.customer,
     tableNumber: transaction.table?.number ?? null,
     items: transaction.items.map((item) => ({
       id: item.id,

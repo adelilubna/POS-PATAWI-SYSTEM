@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f7f2;
-  --foreground: #252a27;
+  --background: #fafafa;
+  --foreground: #171717;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-patawi-forest: #172d28;
-  --color-patawi-deep: #29483c;
-  --color-patawi-sage: #d9e9d8;
-  --color-patawi-warm: #f7f7f2;
-  --color-patawi-text: #252a27;
-  --color-patawi-muted: #858b86;
+  --color-patawi-forest: #0a0a0a;
+  --color-patawi-deep: #262626;
+  --color-patawi-sage: #e5e5e5;
+  --color-patawi-warm: #fafafa;
+  --color-patawi-text: #171717;
+  --color-patawi-muted: #737373;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @layer base {
   * {
-    border-color: rgba(41, 72, 60, 0.16);
+    border-color: rgba(38, 38, 38, 0.16);
   }
 
   html {
@@ -41,20 +41,44 @@
     font: inherit;
   }
 
+  button:not(:disabled),
+  a,
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input,
+  select,
+  textarea {
+    accent-color: #171717;
+  }
+
+  button,
+  a,
+  summary,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+  }
+
   :focus-visible {
-    outline: 2px solid #29483c;
+    outline: 2px solid #262626;
     outline-offset: 2px;
   }
 
   ::selection {
-    background: #d9e9d8;
-    color: #172d28;
+    background: #e5e5e5;
+    color: #0a0a0a;
   }
 }
 
 @layer utilities {
   .scrollbar-subtle {
-    scrollbar-color: #d9e9d8 transparent;
+    scrollbar-color: #e5e5e5 transparent;
     scrollbar-width: thin;
   }
 }
@@ -87,6 +111,7 @@
 
   .receipt-logo {
     width: 54mm;
+    max-width: 100%;
     height: auto;
     margin: 0 auto 2mm;
   }
@@ -155,12 +180,12 @@
   }
 
   @page receipt-80 {
-    size: 80mm auto;
+    size: 80mm 297mm;
     margin: 3mm;
   }
 
   @page receipt-58 {
-    size: 58mm auto;
+    size: 58mm 297mm;
     margin: 2mm;
   }
 
@@ -189,11 +214,34 @@
     display: none !important;
   }
 
+  body:has(.receipt-print-host) {
+    overflow: visible !important;
+  }
+
+  body:has(.receipt-print-host) *:not(:has(.receipt-print-host)):not(.receipt-print-host):not(.receipt-print-host *) {
+    display: none !important;
+  }
+
+  body:has(.receipt-print-host) *:has(.receipt-print-host) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
   .receipt-print-host {
     display: block !important;
-    position: absolute;
-    left: 0;
-    top: 0;
+    position: static;
+    margin: 0;
     background: #ffffff;
     color: #000000;
     font-family: Arial, Helvetica, sans-serif;
@@ -221,6 +269,7 @@
 
   .receipt-logo {
     width: 54mm;
+    max-width: 100%;
     height: auto;
     margin: 0 auto 2mm;
   }
@@ -279,5 +328,26 @@
 
   .receipt-draft {
     font-weight: 700;
+  }
+}
+
+@keyframes auth-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

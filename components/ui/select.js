@@ -26,7 +26,7 @@ export function Select({
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`min-h-11 w-full appearance-none rounded-lg border bg-white px-3 pr-9 text-sm text-patawi-text focus:border-patawi-deep focus:ring-2 focus:ring-patawi-sage disabled:bg-patawi-warm ${error ? "border-red-500" : "border-patawi-deep/30"} ${className}`}
+          className={`min-h-11 w-full appearance-none rounded-lg border bg-white px-3 pr-9 text-sm text-patawi-text focus:border-patawi-deep focus:ring-2 focus:ring-patawi-sage disabled:bg-patawi-warm ${error ? "border-neutral-800" : "border-patawi-deep/30"} ${className}`}
           {...props}
         >
           {children}
@@ -37,7 +37,7 @@ export function Select({
         />
       </div>
       {error ? (
-        <p id={`${id}-error`} className="text-xs text-red-700">
+        <p id={`${id}-error`} className="text-xs text-neutral-800">
           {error}
         </p>
       ) : null}

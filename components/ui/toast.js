@@ -16,15 +16,15 @@ let toastSequence = 0;
 const variants = {
   success: {
     icon: CheckCircle2,
-    className: "border-emerald-300 bg-emerald-50 text-emerald-900",
+    className: "border-neutral-700 bg-neutral-900 text-white",
   },
   error: {
     icon: TriangleAlert,
-    className: "border-red-300 bg-red-50 text-red-900",
+    className: "border-neutral-900 bg-white text-neutral-950",
   },
   info: {
     icon: Info,
-    className: "border-sky-300 bg-sky-50 text-sky-900",
+    className: "border-neutral-300 bg-neutral-50 text-neutral-800",
   },
 };
 
@@ -88,7 +88,7 @@ function ToastItem({ toast, onDismiss }) {
         type="button"
         aria-label="Tutup notifikasi"
         onClick={onDismiss}
-        className="rounded p-1 hover:bg-black/5"
+        className="rounded p-1 hover:bg-current/10 focus-visible:outline-current"
       >
         <X aria-hidden="true" className="size-4" />
       </button>

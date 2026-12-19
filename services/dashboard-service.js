@@ -78,6 +78,7 @@ export async function getOwnerDashboard(range) {
     prisma.payment.findMany({
       where: {
         transaction: paidWhere,
+        status: "CONFIRMED",
       },
       select: {
         method: true,

@@ -1,72 +1,37 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
-
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/utils/format";
 
-export function CartItem({
-  item,
-  onQuantityChange,
-  onRemove,
-  onNoteChange,
-}) {
+export function CartItem({ item, onQuantityChange, onRemove, onNoteChange }) {
   return (
-    <article className="border-b border-patawi-deep/10 py-4 last:border-b-0">
-      <div className="flex items-start justify-between gap-3">
+    <article className="border-b border-neutral-100 py-2.5 last:border-b-0">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <div className="min-w-0">
-          <p className="font-semibold text-patawi-text">{item.name}</p>
-          <p className="mt-1 text-xs text-patawi-muted">
-            {formatCurrency(item.price)} / item
-          </p>
+          <p className="text-xs leading-4 font-medium text-neutral-900">{item.name}</p>
+          <p className="mt-1 text-[10px] text-neutral-500">{formatCurrency(item.price)} / item</p>
         </div>
-        <button
-          type="button"
-          aria-label={`Hapus ${item.name}`}
-          onClick={() => onRemove(item.productId)}
-          className="rounded-lg p-2 text-patawi-muted hover:bg-red-50 hover:text-red-700"
-        >
-          <Trash2 aria-hidden="true" className="size-4" />
+        <button type="button" aria-label={`Hapus ${item.name}`} onClick={() => onRemove(item.productId)} className="grid size-6 place-items-center rounded text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900">
+          <Trash2 aria-hidden="true" className="size-3" />
         </button>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <div className="flex items-center rounded-lg border border-patawi-deep/20">
-          <button
-            type="button"
-            aria-label={`Kurangi ${item.name}`}
-            onClick={() =>
-              onQuantityChange(item.productId, item.quantity - 1)
-            }
-            className="grid size-10 place-items-center text-patawi-deep hover:bg-patawi-sage"
-          >
-            <Minus aria-hidden="true" className="size-4" />
+      <div className="mt-1.5 flex items-center justify-between gap-2">
+        <div className="inline-flex items-center rounded border border-neutral-200">
+          <button type="button" aria-label={`Kurangi ${item.name}`} onClick={() => onQuantityChange(item.productId, item.quantity - 1)} className="grid size-7 place-items-center rounded-l hover:bg-neutral-100">
+            <Minus aria-hidden="true" className="size-3" />
           </button>
-          <span className="min-w-10 text-center text-sm font-semibold">
-            {item.quantity}
-          </span>
-          <button
-            type="button"
-            aria-label={`Tambah ${item.name}`}
-            onClick={() =>
-              onQuantityChange(item.productId, item.quantity + 1)
-            }
-            className="grid size-10 place-items-center text-patawi-deep hover:bg-patawi-sage"
-          >
-            <Plus aria-hidden="true" className="size-4" />
+          <span className="min-w-6 text-center text-xs font-semibold tabular-nums">{item.quantity}</span>
+          <button type="button" aria-label={`Tambah ${item.name}`} onClick={() => onQuantityChange(item.productId, item.quantity + 1)} className="grid size-7 place-items-center rounded-r hover:bg-neutral-100">
+            <Plus aria-hidden="true" className="size-3" />
           </button>
         </div>
-        <p className="font-semibold text-patawi-text">
-          {formatCurrency(item.price * item.quantity)}
-        </p>
+        <p className="text-xs font-semibold tabular-nums">{formatCurrency(item.price * item.quantity)}</p>
       </div>
-      <Input
-        id={`item-note-${item.productId}`}
-        label="Catatan item"
-        value={item.note}
-        onChange={(event) =>
-          onNoteChange(item.productId, event.target.value)
-        }
-        placeholder="Contoh: kurang manis"
-        className="mt-3"
-      />
+      <details className="mt-1.5 text-[10px] text-neutral-500">
+        <summary className="w-fit cursor-pointer underline-offset-2 hover:text-black hover:underline">Tambah catatan</summary>
+        <div className="pt-2">
+          <Input id={`item-note-${item.productId}`} label="Catatan item" value={item.note} onChange={(event) => onNoteChange(item.productId, event.target.value)} placeholder="Contoh: kurang manis" />
+        </div>
+      </details>
     </article>
   );
 }

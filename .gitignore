@@ -73,3 +73,6 @@ build/
 
 # Logs
 *.log
+# Cypress run artifacts
+/artifacts/cypress/
+/.next-feature-tests/

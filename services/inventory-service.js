@@ -116,6 +116,7 @@ export async function recordInventoryMovement({
           select: {
             id: true,
             quantity: true,
+            reservedQuantity: true,
           },
         },
       },
@@ -151,6 +152,10 @@ export async function recordInventoryMovement({
       throw new Error("Stok tidak boleh menjadi negatif.");
     }
 
+    if (quantityAfter < product.inventory.reservedQuantity) {
+      throw new Error("Stok tidak boleh kurang dari jumlah yang direservasi.");
+    }
+
     await tx.inventory.update({
       where: { id: product.inventory.id },
       data: {
@@ -178,6 +183,8 @@ export async function recordInventoryMovement({
       quantityAfter,
       operation,
     };
+  }, {
+    isolationLevel: "Serializable",
   });
 }
 

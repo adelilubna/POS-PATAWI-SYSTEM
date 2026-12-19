@@ -1,12 +1,12 @@
 const variants = {
   primary:
-    "bg-patawi-deep text-white hover:bg-patawi-forest active:bg-patawi-forest",
+    "bg-patawi-deep text-white hover:bg-neutral-700 active:bg-neutral-800",
   secondary:
     "border border-patawi-deep bg-white text-patawi-deep hover:bg-patawi-sage",
   ghost:
     "text-patawi-deep hover:bg-patawi-sage active:bg-patawi-sage",
   danger:
-    "bg-red-700 text-white hover:bg-red-800 active:bg-red-900",
+    "border border-neutral-950 bg-white text-neutral-950 hover:bg-neutral-950 hover:text-white active:bg-neutral-800 active:text-white",
 };
 
 export function Button({
@@ -26,7 +26,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center rounded-lg font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${sizes[size]} ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg font-semibold hover:shadow-sm motion-safe:enabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${sizes[size]} ${variants[variant]} ${className}`}
       {...props}
     >
       {children}

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/database/prisma";
+import { withTransactionRetry } from "@/lib/database/transaction";
 
 function decimalToNumber(value) {
   return value ? Number(value.toString()) : 0;
@@ -9,7 +10,7 @@ function decimalToNumber(value) {
 export async function getPosCatalog() {
   const [products, categories, tables, settings] = await Promise.all([
     prisma.product.findMany({
-      where: { active: true },
+      where: { active: true, category: { active: true } },
       select: {
         id: true,
         name: true,
@@ -50,7 +51,7 @@ export async function getPosCatalog() {
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     }),
     prisma.diningTable.findMany({
-      where: { active: true },
+      where: { active: true, number: { in: Array.from({ length: 10 }, (_, i) => String(i + 1)) } },
       select: {
         id: true,
         number: true,
@@ -94,14 +95,12 @@ export async function getPosCatalog() {
       trackStock: product.trackStock,
       active: product.active,
       category: product.category,
-      stockQuantity:
-        product.inventory?.quantity -
-        (product.inventory?.reservedQuantity ?? 0),
+      stockQuantity: Math.max(0, (product.inventory?.quantity ?? 0) - (product.inventory?.reservedQuantity ?? 0)),
       imageUrl: product.images[0]?.url ?? null,
       imageAlt: product.images[0]?.altText ?? product.name,
     })),
     categories,
-    tables,
+    tables: tables.sort((a, b) => a.number.localeCompare(b.number, "id", { numeric: true })),
     settings: {
       taxEnabled: settingMap.tax_enabled === "true",
       taxPercentage: Number(settingMap.tax_percentage ?? 0),
@@ -128,6 +127,7 @@ export async function savePosBill({
   billId,
   cashierId,
   customerId,
+  customerName,
   tableId,
   orderType,
   items,
@@ -239,6 +239,7 @@ export async function savePosBill({
             : cashierId,
         customerId:
           customerId === "walk-in" ? null : customerId,
+        customerName: customerName || null,
         tableId: orderType === "DINE_IN" ? tableId : null,
         orderType,
         status: "SAVED",
@@ -385,6 +386,7 @@ export async function getSavedBill({ billId, cashierId }) {
       id: true,
       billNumber: true,
       customerId: true,
+      customerName: true,
       tableId: true,
       orderType: true,
       discountName: true,
@@ -461,14 +463,21 @@ export async function cancelSavedBill({ billId, cashierId }) {
     }
 
     return { success: true };
+  }, {
+    isolationLevel: "Serializable",
   });
 }
 
-export async function checkoutPos({
+export async function checkoutPos(order) {
+  return withTransactionRetry(() => checkoutPosOnce(order));
+}
+
+async function checkoutPosOnce({
   idempotencyKey,
   cashierId,
   cashierName,
   customerId,
+  customerName,
   tableId,
   orderType,
   items,
@@ -480,9 +489,14 @@ export async function checkoutPos({
   paymentReference,
   savedBillId,
   allowAnyCashier,
+  paymentPending = false,
+  gatewayOrderId = null,
+  expiresAt = null,
 }) {
+  if (paymentPending && paymentMethod !== "QRIS") throw new Error("Pembayaran pending hanya untuk QRIS.");
+  if (paymentMethod !== "CASH" && !paymentPending) throw new Error("QRIS harus diverifikasi melalui Midtrans.");
   return prisma.$transaction(async (tx) => {
-    if (!paymentConfirmed) {
+    if (!paymentConfirmed && !paymentPending) {
       throw new Error("Pembayaran belum dikonfirmasi.");
     }
 
@@ -490,30 +504,41 @@ export async function checkoutPos({
       where: { idempotencyKey },
       select: {
         id: true,
+        cashierId: true,
         transactionNumber: true,
         paidAt: true,
         totalAmount: true,
         changeAmount: true,
+        status: true,
+        gatewayOrderId: true,
       },
     });
 
     if (existingTransaction) {
+      if (existingTransaction.cashierId !== cashierId) {
+        throw new Error("Idempotency key sudah digunakan oleh kasir lain.");
+      }
+
+      if (Boolean(existingTransaction.gatewayOrderId) !== paymentPending) throw new Error("Idempotency key sudah digunakan untuk metode pembayaran lain.");
       return {
         id: existingTransaction.id,
         transactionNumber: existingTransaction.transactionNumber,
         paidAt: existingTransaction.paidAt,
         totalAmount: decimalToNumber(existingTransaction.totalAmount),
         changeAmount: decimalToNumber(existingTransaction.changeAmount),
+        status: existingTransaction.status,
         idempotent: true,
       };
     }
 
     let sourceBill = null;
-    let checkoutItems = items;
-    let checkoutCustomerId = customerId;
-    let checkoutTableId = tableId;
-    let checkoutOrderType = orderType;
-    let checkoutDiscount = discount;
+    // Checkout uses the current cart; saved bills only establish ownership
+    // and the table that must be released when the order changes.
+    const checkoutItems = items;
+    const checkoutCustomerId = customerId;
+    const checkoutTableId = tableId;
+    const checkoutOrderType = orderType;
+    const checkoutDiscount = discount;
 
     if (savedBillId) {
       sourceBill = await tx.savedBill.findFirst({
@@ -524,38 +549,14 @@ export async function checkoutPos({
         },
         select: {
           id: true,
-          customerId: true,
           tableId: true,
-          orderType: true,
-          discountName: true,
-          discountType: true,
-          discountValue: true,
-          discountAmount: true,
-          items: {
-            select: {
-              productId: true,
-              quantity: true,
-              note: true,
-            },
-          },
+          note: true,
         },
       });
 
       if (!sourceBill) {
         throw new Error("Saved Bill tidak ditemukan atau sudah selesai.");
       }
-
-      checkoutItems = sourceBill.items;
-      checkoutCustomerId = sourceBill.customerId ?? "walk-in";
-      checkoutTableId = sourceBill.tableId;
-      checkoutOrderType = sourceBill.orderType;
-      checkoutDiscount = sourceBill.discountType
-        ? {
-            name: sourceBill.discountName ?? "Diskon",
-            type: sourceBill.discountType,
-            value: decimalToNumber(sourceBill.discountValue),
-          }
-        : null;
     }
 
     const settings = await tx.setting.findMany({
@@ -586,7 +587,7 @@ export async function checkoutPos({
     );
 
     if (checkoutOrderType === "DINE_IN") {
-      if (sourceBill) {
+      if (sourceBill?.tableId === checkoutTableId) {
         const table = await lockTableForOrder(
           tx,
           checkoutTableId,
@@ -671,13 +672,10 @@ export async function checkoutPos({
       ? (subtotal - discountAmount) *
         (serviceChargePercentage / 100)
       : 0;
-    const totalAmount =
-      subtotal -
-      discountAmount +
-      taxAmountFromServer +
-      serviceChargeAmountFromServer;
+    const totalAmount = Math.round((subtotal - discountAmount + taxAmountFromServer + serviceChargeAmountFromServer) * 100) / 100;
 
-    if (paidAmount < totalAmount) {
+    if (paymentPending && (!Number.isSafeInteger(totalAmount) || totalAmount < 1)) throw new Error("Total QRIS harus berupa Rupiah bulat dan lebih dari nol.");
+    if (!paymentPending && paidAmount < totalAmount) {
       throw new Error("Jumlah pembayaran kurang dari total.");
     }
 
@@ -697,7 +695,11 @@ export async function checkoutPos({
             ? checkoutTableId
             : null,
         orderType: checkoutOrderType,
-        status: "PAID",
+        status: paymentPending ? "PENDING" : "PAID",
+        customerName: customerName || null,
+        gatewayOrderId,
+        gatewayStatus: paymentPending ? "CREATING" : null,
+        expiresAt,
         subtotal,
         discountName: checkoutDiscount?.name ?? null,
         discountType: checkoutDiscount?.type ?? null,
@@ -706,10 +708,10 @@ export async function checkoutPos({
         taxAmount: taxAmountFromServer,
         serviceChargeAmount: serviceChargeAmountFromServer,
         totalAmount,
-        paidAmount,
-        changeAmount: paidAmount - totalAmount,
-        paidAt: new Date(),
-        note,
+        paidAmount: paymentPending ? 0 : paidAmount,
+        changeAmount: paymentPending ? 0 : paidAmount - totalAmount,
+        paidAt: paymentPending ? null : new Date(),
+        note: note ?? sourceBill?.note ?? null,
         items: {
           create: checkoutItems.map((item) => {
             const product = productMap.get(item.productId);
@@ -721,6 +723,7 @@ export async function checkoutPos({
               quantity: item.quantity,
               unitPrice,
               costPrice: decimalToNumber(product.costPrice),
+              stockReserved: paymentPending && product.trackStock,
               totalPrice: unitPrice * item.quantity,
               note: item.note ?? null,
             };
@@ -729,8 +732,8 @@ export async function checkoutPos({
         payments: {
           create: {
             method: paymentMethod,
-            status: "CONFIRMED",
-            amount: paidAmount,
+            status: paymentPending ? "PENDING" : "CONFIRMED",
+            amount: totalAmount,
             reference: paymentReference ?? null,
           },
         },
@@ -741,6 +744,7 @@ export async function checkoutPos({
         paidAt: true,
         totalAmount: true,
         changeAmount: true,
+        status: true,
       },
     });
 
@@ -751,6 +755,14 @@ export async function checkoutPos({
         continue;
       }
 
+      if (paymentPending) {
+        const reserved = await tx.inventory.updateMany({
+          where: { id: product.inventory.id, quantity: product.inventory.quantity, reservedQuantity: product.inventory.reservedQuantity ?? 0 },
+          data: { reservedQuantity: { increment: item.quantity } },
+        });
+        if (reserved.count !== 1) throw new Error(`Stok ${product.name} berubah. Silakan coba lagi.`);
+        continue;
+      }
       const quantityBefore = product.inventory.quantity;
       const quantityAfter = quantityBefore - item.quantity;
 
@@ -779,10 +791,17 @@ export async function checkoutPos({
         where: { id: sourceBill.id },
         data: { status: "CHECKED_OUT" },
       });
+
+      if (
+        sourceBill.tableId &&
+        (checkoutOrderType !== "DINE_IN" || sourceBill.tableId !== checkoutTableId)
+      ) {
+        await releaseTableIfUnused(tx, sourceBill.tableId, sourceBill.id);
+      }
     }
 
-    if (checkoutOrderType === "DINE_IN" && checkoutTableId) {
-      if (!sourceBill) {
+    if (!paymentPending && checkoutOrderType === "DINE_IN" && checkoutTableId) {
+      if (sourceBill?.tableId !== checkoutTableId) {
         await tx.tableClaim.deleteMany({
           where: {
             tableId: checkoutTableId,
@@ -803,6 +822,7 @@ export async function checkoutPos({
       paidAt: transaction.paidAt,
       totalAmount: decimalToNumber(transaction.totalAmount),
       changeAmount: decimalToNumber(transaction.changeAmount),
+      status: transaction.status,
       idempotent: false,
     };
   }, {

@@ -18,8 +18,8 @@ export default async function OwnerModulePage({ params }) {
 
   return (
     <section>
-      <h1 className="text-2xl font-semibold text-[#172D28]">{title}</h1>
-      <p className="mt-3 text-sm text-[#29483C]">
+      <h1 className="text-2xl font-semibold text-[#0a0a0a]">{title}</h1>
+      <p className="mt-3 text-sm text-[#262626]">
         Modul OWNER telah dilindungi oleh authorization server-side.
       </p>
     </section>

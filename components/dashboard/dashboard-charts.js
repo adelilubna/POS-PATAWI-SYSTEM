@@ -16,9 +16,9 @@ import {
 import { formatCurrency } from "@/lib/utils/format";
 
 const paymentColors = {
-  CASH: "#29483C",
-  TRANSFER: "#D9E9D8",
-  QRIS: "#172D28",
+  CASH: "#171717",
+  TRANSFER: "#737373",
+  QRIS: "#d4d4d4",
 };
 
 export function SalesTrendChart({ data }) {
@@ -26,14 +26,14 @@ export function SalesTrendChart({ data }) {
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 12, right: 12, left: 4, bottom: 0 }}>
-          <CartesianGrid stroke="#D9E9D8" strokeDasharray="4 4" />
+          <CartesianGrid stroke="#e5e5e5" strokeDasharray="4 4" />
           <XAxis
             dataKey="date"
-            tick={{ fill: "#858B86", fontSize: 12 }}
+            tick={{ fill: "#737373", fontSize: 12 }}
             tickFormatter={(value) => value.slice(5)}
           />
           <YAxis
-            tick={{ fill: "#858B86", fontSize: 12 }}
+            tick={{ fill: "#737373", fontSize: 12 }}
             tickFormatter={(value) =>
               new Intl.NumberFormat("id-ID", {
                 notation: "compact",
@@ -49,9 +49,9 @@ export function SalesTrendChart({ data }) {
             type="monotone"
             dataKey="revenue"
             name="Pendapatan"
-            stroke="#29483C"
+            stroke="#262626"
             strokeWidth={3}
-            dot={{ fill: "#172D28", r: 3 }}
+            dot={{ fill: "#0a0a0a", r: 3 }}
             activeDot={{ r: 5 }}
           />
         </LineChart>
@@ -84,7 +84,7 @@ export function PaymentSummaryChart({ data }) {
             {populatedData.map((item) => (
               <Cell
                 key={item.method}
-                fill={paymentColors[item.method] ?? "#858B86"}
+                fill={paymentColors[item.method] ?? "#737373"}
               />
             ))}
           </Pie>

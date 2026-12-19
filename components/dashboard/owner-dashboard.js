@@ -1,5 +1,7 @@
 import { AlertTriangle, ReceiptText, ShoppingBag, TrendingUp } from "lucide-react";
 
+import { AccountManager } from "@/components/accounts/account-manager";
+import { DashboardRefresh } from "@/components/dashboard/dashboard-refresh";
 import { DashboardDateFilter } from "@/components/dashboard/date-filter";
 import {
   PaymentSummaryChart,
@@ -34,6 +36,7 @@ const transactionColumns = [
 ];
 
 export function OwnerDashboard({
+  currentUserId,
   data,
   dateRange,
   invalidDateRange,
@@ -42,6 +45,7 @@ export function OwnerDashboard({
 
   return (
     <div className="space-y-8">
+      <DashboardRefresh />
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-sm font-medium text-patawi-deep">Owner Dashboard</p>
@@ -52,16 +56,19 @@ export function OwnerDashboard({
             Hanya transaksi berstatus PAID yang dihitung.
           </p>
         </div>
-        <DashboardDateFilter
-          from={dateRange.from}
-          to={dateRange.to}
-          invalid={invalidDateRange}
-        />
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          <DashboardDateFilter
+            from={dateRange.from}
+            to={dateRange.to}
+            invalid={invalidDateRange}
+          />
+          <AccountManager currentUserId={currentUserId} />
+        </div>
       </header>
 
       <section className="grid gap-5 border-y border-patawi-deep/15 py-5 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
-          label="Pendapatan"
+          label="Total Pendapatan"
           value={formatCurrency(data.revenue)}
           detail="Periode filter"
           icon={TrendingUp}
@@ -102,7 +109,7 @@ export function OwnerDashboard({
 
       <div className="grid gap-8 xl:grid-cols-2">
         <DashboardSection
-          title="Produk Terlaris"
+          title="Produk Paling Banyak Terjual"
           description="Produk dengan jumlah terbanyak pada periode ini."
         >
           {data.bestSellingProducts.length > 0 ? (
