@@ -22,7 +22,7 @@ export async function listPendingQris(cashierId) {
   });
   return {
     transactions: transactions.map(paymentView),
-    clientKey: process.env.MIDTRANS_CLIENT_KEY || "",
+    clientKey: (process.env.MIDTRANS_CLIENT_KEY || "").trim(),
   };
 }
 

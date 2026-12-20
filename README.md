@@ -232,6 +232,12 @@ MIDTRANS_IS_PRODUCTION="false"
 
 Use the Sandbox keys from your Midtrans merchant account and activate GoPay QRIS or ShopeePay QRIS there. Snap uses the official `other_qris` channel so the generic QR code remains available on both desktop and mobile.
 The Server Key stays on the backend. The Client Key is passed to Snap.js.
+Keys are treated as opaque values: neither an SB- prefix nor any other prefix is required.
+MIDTRANS_IS_PRODUCTION=false selects the Sandbox flow; production mode remains unsupported.
+Next.js loads .env.local and .env from the project root. Existing process environment
+variables take priority; .env.local takes priority over .env for the same variable.
+No extra dotenv loader is installed in the payment routes. Restart Next.js after
+changing environment files so the running server reloads the configuration.
 This implementation intentionally uses Sandbox endpoints; it does not charge
 production payments. Restart Next.js after changing the environment.
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import { isMidtransKeyConfigured } from "@/lib/payments/key-format";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QrCode, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -100,7 +101,7 @@ export function MidtransPayments({ payment, onPaid, onStockChanged }) {
 
   return (
     <>
-      {clientKey && !clientKey.includes("REPLACE") ? (
+      {isMidtransKeyConfigured(clientKey) ? (
         <Script
           id="midtrans-snap"
           src="https://app.sandbox.midtrans.com/snap/snap.js"
