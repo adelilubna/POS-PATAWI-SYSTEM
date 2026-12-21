@@ -37,6 +37,7 @@ try {
   await run(["prisma/seed-menu.js"]);
   await run(["--experimental-test-module-mocks", "--import", "./tests/support/register.js", "tests/integration/midtrans-database.mjs"]);
   if (!process.argv.includes("--payments-only")) await run(["node_modules/@playwright/test/cli.js", "test", "--workers=1"]);
+  await run(["--import", "./tests/support/register.js", "tests/integration/crud-database.mjs"]);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

@@ -341,3 +341,11 @@ The account browser suite uses only the disposable feature-test database. It
 covers new Cashier/Owner login, profile edits, password reset, session revocation,
 role changes, duplicate identifiers, denied Cashier access and preserved sales
 history after deactivation.
+
+## Postman API collection
+
+The importable collection and environment template are in [postman/README.md](postman/README.md).
+They cover every API Route Handler, use session cookies, and include request examples for account and master-data CRUD, stock, POS, QRIS, transactions, and reports.
+
+Run `node scripts/verify-postman.mjs` to validate endpoint coverage without sending requests.
+Private Postman environment files prefixed with `.env` are ignored by Git; the committed example has empty login passwords.

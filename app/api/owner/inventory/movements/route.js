@@ -3,6 +3,7 @@ import { USER_ROLES } from "@/lib/auth/roles";
 import { jsonError, jsonSuccess } from "@/lib/api/response";
 import {
   parsePagination,
+  parseInteger,
   parseRequiredString,
   parseSearch,
 } from "@/lib/validations/master-data";
@@ -65,7 +66,7 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const operation = String(body.operation ?? "").toUpperCase();
-    const quantity = Number(body.quantity);
+    const quantity = parseInteger(body.quantity, "Jumlah stok");
 
     if (!["RESTOCK", "RETURN", "ADJUSTMENT"].includes(operation)) {
       throw new TypeError("Operasi stok tidak valid.");

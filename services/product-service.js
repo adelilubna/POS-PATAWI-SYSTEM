@@ -1,6 +1,9 @@
 import "server-only";
 
 import { prisma } from "@/lib/database/prisma";
+import { withTransactionRetry } from "@/lib/database/transaction";
+import { ApiError } from "@/lib/api/errors";
+import { parseInteger } from "@/lib/validations/master-data";
 
 function decimalToNumber(value) {
   return value ? Number(value.toString()) : 0;
@@ -215,6 +218,7 @@ export async function createProduct(input) {
 }
 
 export async function updateProduct(id, input) {
+  if (input.quantity !== undefined) input = { ...input, quantity: parseInteger(input.quantity, "Stok") };
   const {
     imageUrl,
     imageAlt,
@@ -224,7 +228,7 @@ export async function updateProduct(id, input) {
     ...productInput
   } = input;
 
-  return prisma.$transaction(async (tx) => {
+  return withTransactionRetry(() => prisma.$transaction(async (tx) => {
     const product = await tx.product.update({
       where: { id },
       data: productInput,
@@ -253,20 +257,27 @@ export async function updateProduct(id, input) {
         select: {
           id: true,
           quantity: true,
+          reservedQuantity: true,
         },
       });
 
       if (!inventory) {
-        throw new Error("Inventory produk tidak ditemukan.");
+        throw new ApiError("Inventory produk tidak ditemukan.", 404);
       }
 
+      if (quantity < inventory.reservedQuantity) {
+        throw new ApiError("Stok tidak boleh kurang dari jumlah yang direservasi.", 409);
+      }
       const quantityDelta = quantity - inventory.quantity;
 
       if (quantityDelta !== 0) {
-        await tx.inventory.update({
-          where: { id: inventory.id },
+        const updated = await tx.inventory.updateMany({
+          where: { id: inventory.id, quantity: inventory.quantity, reservedQuantity: inventory.reservedQuantity },
           data: { quantity },
         });
+        if (updated.count !== 1) {
+          throw new ApiError("Stok berubah saat diedit. Muat ulang lalu coba lagi.", 409);
+        }
 
         await tx.inventoryMovement.create({
           data: {
@@ -309,7 +320,7 @@ export async function updateProduct(id, input) {
       price: decimalToNumber(product.price),
       costPrice: decimalToNumber(product.costPrice),
     };
-  });
+  }, { isolationLevel: "Serializable" }));
 }
 
 export async function deleteProduct(id) {

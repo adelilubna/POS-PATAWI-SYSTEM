@@ -1,6 +1,8 @@
 import "server-only";
 
 import { prisma } from "@/lib/database/prisma";
+import { withTransactionRetry } from "@/lib/database/transaction";
+import { parseInteger } from "@/lib/validations/master-data";
 
 export async function listInventory({
   search,
@@ -106,7 +108,8 @@ export async function recordInventoryMovement({
   quantity,
   reason,
 }) {
-  return prisma.$transaction(async (tx) => {
+  quantity = parseInteger(quantity, "Jumlah stok", { minimum: operation === "ADJUSTMENT" ? 0 : 1 });
+  return withTransactionRetry(() => prisma.$transaction(async (tx) => {
     const product = await tx.product.findUnique({
       where: { id: productId },
       select: {
@@ -148,6 +151,7 @@ export async function recordInventoryMovement({
 
     const quantityAfter = product.inventory.quantity + quantityDelta;
 
+    parseInteger(quantityAfter, "Stok akhir");
     if (quantityAfter < 0) {
       throw new Error("Stok tidak boleh menjadi negatif.");
     }
@@ -185,7 +189,7 @@ export async function recordInventoryMovement({
     };
   }, {
     isolationLevel: "Serializable",
-  });
+  }));
 }
 
 export async function listInventoryMovements({

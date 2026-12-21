@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/database/prisma";
+import { ApiError } from "@/lib/api/errors";
 
 export async function listCategories({ search, active, page, pageSize, skip }) {
   const where = {};
@@ -75,12 +76,12 @@ export async function deleteCategory(id) {
   });
 
   if (!category) {
-    throw new Error("Kategori tidak ditemukan.");
+    throw new ApiError("Kategori tidak ditemukan.", 404);
   }
 
   if (category._count.products > 0) {
-    throw new Error(
-      "Kategori tidak dapat dihapus karena masih digunakan oleh produk.",
+    throw new ApiError(
+      "Kategori tidak dapat dihapus karena masih digunakan oleh produk.", 409,
     );
   }
 

@@ -3,6 +3,7 @@ import { USER_ROLES } from "@/lib/auth/roles";
 import { jsonError, jsonSuccess } from "@/lib/api/response";
 import {
   parseBoolean,
+  parseInteger,
   parseOptionalString,
   parseRequiredString,
 } from "@/lib/validations/master-data";
@@ -35,13 +36,7 @@ export async function PATCH(request, { params }) {
     }
 
     if (body.sortOrder !== undefined) {
-      const parsed = Number(body.sortOrder);
-
-      if (!Number.isInteger(parsed) || parsed < 0) {
-        throw new TypeError("Urutan harus berupa bilangan bulat.");
-      }
-
-      data.sortOrder = parsed;
+      data.sortOrder = parseInteger(body.sortOrder, "Urutan");
     }
 
     if (body.active !== undefined) {

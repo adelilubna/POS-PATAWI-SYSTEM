@@ -3,6 +3,7 @@ import { USER_ROLES } from "@/lib/auth/roles";
 import { jsonError, jsonSuccess } from "@/lib/api/response";
 import {
   parseBoolean,
+  parseInteger,
   parseBooleanFilter,
   parsePagination,
   parseRequiredString,
@@ -65,14 +66,4 @@ export async function POST(request) {
   } catch (error) {
     return jsonError(error, 400);
   }
-}
-
-function parseInteger(value, fieldName) {
-  const parsed = Number(value);
-
-  if (!Number.isInteger(parsed) || parsed < 0) {
-    throw new TypeError(`${fieldName} harus berupa bilangan bulat.`);
-  }
-
-  return parsed;
 }

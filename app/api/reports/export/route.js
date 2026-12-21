@@ -1,5 +1,6 @@
 import { authorizeApiRequest } from "@/lib/auth/api-authorization";
 import { USER_ROLES } from "@/lib/auth/roles";
+import { jsonError } from "@/lib/api/response";
 import { createExcelXml } from "@/lib/exports/excel";
 import { parseDashboardDateRange } from "@/lib/validations/dashboard";
 import { getSalesReport } from "@/services/report-service";
@@ -35,19 +36,6 @@ export async function GET(request) {
       },
     });
   } catch (error) {
-    return new Response(
-      JSON.stringify({
-        error:
-          error instanceof Error
-            ? error.message
-            : "Export laporan gagal.",
-      }),
-      {
-        status: 400,
-        headers: {
-          "Content-Type": "application/json",
-        },
-      },
-    );
+    return jsonError(error, 400);
   }
 }

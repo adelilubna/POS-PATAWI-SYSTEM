@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isTrustedApiRequest } from "@/lib/api/request-origin";
 
 import {
   SESSION_COOKIE_NAME,
@@ -8,6 +9,12 @@ import { getRoleHomePath, USER_ROLES } from "@/lib/auth/roles";
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/api/")) {
+    if (!isTrustedApiRequest(request)) {
+      return NextResponse.json({ error: "Asal permintaan tidak diizinkan." }, { status: 403 });
+    }
+    return NextResponse.next();
+  }
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = await verifySessionToken(token);
 
@@ -40,5 +47,5 @@ export async function proxy(request) {
 
 export const config = {
   // The login page checks the current database user before redirecting.
-  matcher: ["/owner/:path*", "/cashier/:path*"],
+  matcher: ["/owner/:path*", "/cashier/:path*", "/api/:path*"],
 };
